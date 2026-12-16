@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Sol: talep uretimi ve cozum secimi -->
+    <ui:VisualElement class="aside">
+        <ui:Label text="SEED" class="lbl" />
+        <ui:VisualElement class="row">
+            <ui:TextField name="seed" class="field grow" />
+            <ui:Button name="btn-seed" text="Rastgele" class="btn ml seed-btn" />
+        </ui:VisualElement>
+        <ui:Label text="TALEP SAYISI" class="lbl mt" />
+        <ui:VisualElement name="seg-count" class="seg" />
+        <ui:Button name="btn-gen" text="Talepleri üret" class="btn mt-s" />
+
+        <ui:Label text="GÖSTERİLEN ÇÖZÜM" class="lbl mt" />
+        <ui:VisualElement name="seg-algo" class="seg" />
+        <ui:Button name="btn-play" text="Çöz ve oynat" class="btn btn-pri mt-s" />
+        <ui:Button name="btn-instant" text="Sonucu hemen göster" class="btn mt-s" />
+
+        <ui:VisualElement class="row space-between mt">
+            <ui:Label text="HIZ" class="lbl" />
+            <ui:Label name="speed-text" class="small" />
+        </ui:VisualElement>
+        <ui:Slider name="speed" low-value="1" high-value="20" value="3" class="slider" />
+
+        <ui:VisualElement class="spacer" />
+        <ui:Label text="ÖNCELİK" class="lbl" />
+        <ui:VisualElement class="legend-item"><ui:VisualElement class="pri-swatch pri-5" /><ui:Label text="Tez öğrencisi · 5 puan" class="muted small" /></ui:VisualElement>
+        <ui:VisualElement class="legend-item"><ui:VisualElement class="pri-swatch pri-3" /><ui:Label text="Grup çalışması · 3 puan" class="muted small" /></ui:VisualElement>
+        <ui:VisualElement class="legend-item"><ui:VisualElement class="pri-swatch pri-1" /><ui:Label text="Bireysel · 1 puan" class="muted small" /></ui:VisualElement>
+        <ui:Label text="Dolu çubuk kabul, soluk çubuk ret" class="muted small mt-s" />
+    </ui:VisualElement>
+
+    <!-- Sag: zaman cizelgesi ve karsilastirma tablosu -->
+    <ui:VisualElement class="main">
+        <ui:VisualElement name="timeline" class="card lane-compact" />
+        <ui:VisualElement name="results" class="card lane-compact" />
+    </ui:VisualElement>
+</ui:UXML>

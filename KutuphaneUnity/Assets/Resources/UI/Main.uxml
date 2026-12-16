@@ -34,10 +34,8 @@
             <ui:VisualElement name="panel-sort" class="panel" />
             <!-- Oneri paneli SuggestPanel.cs tarafindan SuggestPanel.uxml ile doldurulur -->
             <ui:VisualElement name="panel-suggest" class="panel" />
-            <ui:VisualElement name="panel-schedule" class="panel">
-                <ui:VisualElement class="aside"><ui:Label text="SEED VE TALEP" class="lbl" /></ui:VisualElement>
-                <ui:VisualElement class="main"><ui:Label text="Rezervasyon paneli: 09:00–21:00 zaman çizelgesi buraya gelecek." class="placeholder" /></ui:VisualElement>
-            </ui:VisualElement>
+            <!-- Rezervasyon paneli SchedulePanel.cs tarafindan SchedulePanel.uxml ile doldurulur -->
+            <ui:VisualElement name="panel-schedule" class="panel" />
             <ui:VisualElement name="panel-perf" class="panel">
                 <ui:VisualElement class="aside"><ui:Label text="GÖREV" class="lbl" /></ui:VisualElement>
                 <ui:VisualElement class="main"><ui:Label text="Performans paneli: deney tablosu ve grafik buraya gelecek." class="placeholder" /></ui:VisualElement>
