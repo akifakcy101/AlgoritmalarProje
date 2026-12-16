@@ -28,10 +28,8 @@
 
         <!-- Paneller: her biri solda kontrol alani, sagda gorsel alan -->
         <ui:VisualElement class="body">
-            <ui:VisualElement name="panel-search" class="panel">
-                <ui:VisualElement class="aside"><ui:Label text="ARANAN ISBN" class="lbl" /></ui:VisualElement>
-                <ui:VisualElement class="main"><ui:Label text="Arama paneli: Linear, Binary ve Interpolation Search rafları buraya gelecek." class="placeholder" /></ui:VisualElement>
-            </ui:VisualElement>
+            <!-- Arama paneli SearchPanel.cs tarafindan SearchPanel.uxml ile doldurulur -->
+            <ui:VisualElement name="panel-search" class="panel" />
             <!-- Siralama paneli SortPanel.cs tarafindan SortPanel.uxml ile doldurulur -->
             <ui:VisualElement name="panel-sort" class="panel" />
             <ui:VisualElement name="panel-suggest" class="panel">

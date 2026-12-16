@@ -81,6 +81,7 @@ public class MainUI : MonoBehaviour
         RefreshStatus();
         if (Root == null || !Bootstrap.Ready) return;
 
+        panelImpls["search"] = new SearchPanel();
         panelImpls["sort"] = new SortPanel();
 
         foreach (var kv in panelImpls) kv.Value.Build(panels[kv.Key]);
