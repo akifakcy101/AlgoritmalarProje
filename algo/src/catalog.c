@@ -8,6 +8,11 @@
 #include <string.h>
 #include "internal.h"
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 Book *g_books = NULL;
 int g_bookCount = 0;
 int *g_isbnOrder = NULL;
@@ -64,6 +69,22 @@ static int parse_csv_line(char *line, Book *out) {
     return 1;
 }
 
+/* Dosyayi acar. Unity yolu UTF-8 gonderebildigi icin ("Akif Akcay" gibi Turkce
+ * karakterli klasorlerde) ilk deneme basarisiz olursa yolu genis karaktere cevirip
+ * _wfopen ile tekrar dener. */
+static FILE *open_path(const char *path) {
+    FILE *fp = fopen(path, "r");
+#ifdef _WIN32
+    if (!fp) {
+        wchar_t wpath[1024];
+        if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wpath, 1024) > 0) {
+            fp = _wfopen(wpath, L"r");
+        }
+    }
+#endif
+    return fp;
+}
+
 int catalog_load(const char *path) {
     FILE *fp;
     char line[512];
@@ -78,7 +99,7 @@ int catalog_load(const char *path) {
 
     catalog_unload();
 
-    fp = fopen(path, "r");
+    fp = open_path(path);
     if (!fp) return -1;
 
     while (fgets(line, sizeof(line), fp) != NULL) {

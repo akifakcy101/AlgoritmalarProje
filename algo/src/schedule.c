@@ -60,14 +60,14 @@ static long long run_greedy(const SchedItem *items, int n, int *acceptedSorted) 
 static long long run_dp(const SchedItem *items, int n, int *acceptedSorted) {
     long long *M = (long long *)cmalloc((size_t)(n + 1) * sizeof(long long));
     int *p = (int *)cmalloc((size_t)(n + 1) * sizeof(int));
-    int *ends = (int *)malloc((size_t)n * sizeof(int));
+    int *ends = (int *)cmalloc((size_t)n * sizeof(int));
     int j, i;
     long long total;
 
     if (!M || !p || !ends) {
         cfree(M);
         cfree(p);
-        free(ends);
+        cfree(ends);
         return -1LL;
     }
 
@@ -115,7 +115,7 @@ static long long run_dp(const SchedItem *items, int n, int *acceptedSorted) {
     total = M[n];
     cfree(M);
     cfree(p);
-    free(ends);
+    cfree(ends);
     return total;
 }
 
@@ -166,11 +166,11 @@ long long schedule_run(int algo, const Request *req, int n,
     if (algo != SCHED_GREEDY && algo != SCHED_DP && algo != SCHED_BRUTE) return -1LL;
     if (algo == SCHED_BRUTE && n > 20) return -1LL;
 
-    items = (SchedItem *)malloc((size_t)n * sizeof(SchedItem));
-    acceptedSorted = (int *)malloc((size_t)n * sizeof(int));
+    items = (SchedItem *)cmalloc((size_t)n * sizeof(SchedItem));
+    acceptedSorted = (int *)cmalloc((size_t)n * sizeof(int));
     if (!items || !acceptedSorted) {
-        free(items);
-        free(acceptedSorted);
+        cfree(items);
+        cfree(acceptedSorted);
         return -1LL;
     }
 
@@ -199,7 +199,7 @@ long long schedule_run(int algo, const Request *req, int n,
         }
     }
 
-    free(items);
-    free(acceptedSorted);
+    cfree(items);
+    cfree(acceptedSorted);
     return total;
 }

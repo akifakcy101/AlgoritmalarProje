@@ -298,9 +298,9 @@ int sort_merge_requests_by_end(SchedItem *items, int n) {
     SchedItem *tmp;
     if (!items || n <= 0) return -1;
     if (n == 1) return 0;
-    tmp = (SchedItem *)malloc((size_t)n * sizeof(SchedItem));
+    tmp = (SchedItem *)cmalloc((size_t)n * sizeof(SchedItem));
     if (!tmp) return -1;
     merge_req_rec(items, tmp, 0, n - 1);
-    free(tmp);
+    cfree(tmp);
     return 0;
 }
