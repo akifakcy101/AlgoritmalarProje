@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Sol: kontroller -->
+    <ui:VisualElement class="aside">
+        <ui:Label text="KİTAP SAYISI" class="lbl" />
+        <ui:VisualElement name="seg-count" class="seg" />
+        <ui:Label text="SIRALAMA ANAHTARI" class="lbl mt" />
+        <ui:VisualElement name="seg-key" class="seg" />
+        <ui:Label text="GİRDİ" class="lbl mt" />
+        <ui:VisualElement name="seg-input" class="seg" />
+
+        <ui:Button name="btn-start" text="Yarışı başlat" class="btn btn-pri mt" />
+        <ui:VisualElement class="row mt-s">
+            <ui:Button name="btn-pause" text="Devam" class="btn grow" />
+            <ui:Button name="btn-step" text="Tek adım" class="btn grow ml" />
+        </ui:VisualElement>
+        <ui:Button name="btn-shuffle" text="Karıştır (yeni seed)" class="btn mt-s" />
+
+        <ui:VisualElement class="row space-between mt">
+            <ui:Label text="HIZ" class="lbl" />
+            <ui:Label name="speed-text" class="small" />
+        </ui:VisualElement>
+        <ui:Slider name="speed" low-value="1" high-value="200" value="40" class="slider" />
+
+        <ui:VisualElement class="spacer" />
+        <ui:VisualElement class="legend-item"><ui:VisualElement class="swatch sw-cmp" /><ui:Label text="Karşılaştırılan" class="muted small" /></ui:VisualElement>
+        <ui:VisualElement class="legend-item"><ui:VisualElement class="swatch sw-swap" /><ui:Label text="Yer değiştiren (Quick)" class="muted small" /></ui:VisualElement>
+        <ui:VisualElement class="legend-item"><ui:VisualElement class="swatch sw-write" /><ui:Label text="Yazılan (Merge)" class="muted small" /></ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Sag: iki raf yarisi -->
+    <ui:VisualElement class="main">
+        <ui:VisualElement class="row panel-head">
+            <ui:Label name="title" class="h1" />
+            <ui:Label name="subtitle" class="muted small ml-l" />
+            <ui:VisualElement class="spacer" />
+            <ui:Label name="hover-info" text="Bir kitabın üzerine gel" class="muted small" />
+        </ui:VisualElement>
+        <ui:VisualElement name="lane-merge" class="card lane" />
+        <ui:VisualElement name="lane-quick" class="card lane" />
+    </ui:VisualElement>
+</ui:UXML>

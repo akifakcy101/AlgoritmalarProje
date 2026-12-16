@@ -171,3 +171,132 @@
 .app .stat-label { font-size: 11px; color: #9AA0AC; }
 .app .stat-value { font-size: 14px; -unity-font-style: bold; }
 .app .footer-note { font-size: 12px; color: #9AA0AC; }
+
+/* ---------- Ortak kontroller ---------- */
+.row { flex-direction: row; align-items: center; }
+.grow { flex-grow: 1; flex-basis: 0; }
+.space-between { justify-content: space-between; }
+.mt { margin-top: 18px; }
+.mt-s { margin-top: 8px; }
+.ml { margin-left: 8px; }
+.ml-l { margin-left: 12px; }
+
+.app .h1 { font-size: 19px; -unity-font-style: bold; }
+.panel-head { height: 30px; margin-bottom: 12px; }
+
+/* Segment secici */
+.seg {
+    flex-direction: row;
+    background-color: #111318;
+    border-width: 1px;
+    border-color: #2A2F3A;
+    border-radius: 8px;
+    padding: 3px;
+}
+.seg > .seg-btn,
+.seg > .seg-btn:hover,
+.seg > .seg-btn:focus,
+.seg > .seg-btn:active {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 30px;
+    margin: 0 1px;
+    padding: 0;
+    border-width: 0;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0);
+    color: #9AA0AC;
+    font-size: 12px;
+}
+.seg > .seg-btn:hover { color: #ECEAE4; }
+.seg > .seg-btn.on,
+.seg > .seg-btn.on:hover,
+.seg > .seg-btn.on:focus {
+    background-color: #2A2F3A;
+    color: #ECEAE4;
+}
+
+/* Dugmeler */
+.app .btn,
+.app .btn:focus,
+.app .btn:active {
+    height: 40px;
+    margin: 0;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: #2A2F3A;
+    background-color: #1F232C;
+    color: #ECEAE4;
+    font-size: 13px;
+}
+.app .btn:hover { background-color: #2A2F3A; border-color: #2A2F3A; color: #ECEAE4; }
+.app .btn-pri,
+.app .btn-pri:focus,
+.app .btn-pri:active {
+    background-color: #F0B24A;
+    border-color: #F0B24A;
+    color: #1A1405;
+    -unity-font-style: bold;
+}
+.app .btn-pri:hover { background-color: #F5C26A; border-color: #F5C26A; color: #1A1405; }
+
+/* Kaydirici */
+.app .slider { margin: 6px 0 0 0; }
+.app .slider .unity-base-slider__tracker { background-color: #2A2F3A; border-color: #2A2F3A; }
+.app .slider .unity-base-slider__dragger { background-color: #ECEAE4; border-color: #ECEAE4; }
+
+/* Lejant */
+.legend-item { flex-direction: row; align-items: center; margin-top: 8px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; border-width: 2px; margin-right: 8px; }
+.sw-cmp { border-color: #F0B24A; }
+.sw-swap { border-color: #6EA0FF; }
+.sw-write { border-color: #5CC98F; }
+
+/* ---------- Siralama yarisi ---------- */
+.lane { padding: 14px 20px; }
+.lane-head { flex-direction: row; align-items: center; height: 22px; }
+.app .lane-title { font-size: 16px; -unity-font-style: bold; }
+.app .tag {
+    font-size: 11px;
+    color: #9AA0AC;
+    border-width: 1px;
+    border-color: #2A2F3A;
+    border-radius: 10px;
+    padding: 1px 8px;
+    margin-left: 10px;
+}
+.app .counters { font-size: 12px; color: #9AA0AC; }
+.app .chip-done {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #7FDCA8;
+    background-color: rgba(92, 201, 143, 0.16);
+    border-radius: 10px;
+    padding: 2px 10px;
+    margin-left: 10px;
+}
+
+.progress { height: 4px; border-radius: 2px; background-color: #2A2F3A; margin-top: 10px; }
+.progress-fill { height: 4px; border-radius: 2px; background-color: #F0B24A; width: 0; }
+
+.shelf { height: 136px; margin-top: 8px; }
+.wood {
+    height: 10px;
+    border-radius: 2px;
+    background-color: #5A3E2B;
+    border-top-width: 2px;
+    border-top-color: #6E4D36;
+}
+.app .caption { font-size: 12px; color: #9AA0AC; margin-top: 8px; }
+
+.book {
+    position: absolute;
+    bottom: 0;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+}
+.book.cmp { border-color: #F0B24A; translate: 0 -6px; }
+.book.swap { border-color: #6EA0FF; translate: 0 -6px; }
+.book.write { border-color: #5CC98F; translate: 0 -6px; }

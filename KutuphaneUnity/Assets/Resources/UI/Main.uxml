@@ -32,10 +32,8 @@
                 <ui:VisualElement class="aside"><ui:Label text="ARANAN ISBN" class="lbl" /></ui:VisualElement>
                 <ui:VisualElement class="main"><ui:Label text="Arama paneli: Linear, Binary ve Interpolation Search rafları buraya gelecek." class="placeholder" /></ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="panel-sort" class="panel">
-                <ui:VisualElement class="aside"><ui:Label text="KİTAP SAYISI" class="lbl" /></ui:VisualElement>
-                <ui:VisualElement class="main"><ui:Label text="Sıralama paneli: Merge Sort ve Quick Sort yarışı buraya gelecek." class="placeholder" /></ui:VisualElement>
-            </ui:VisualElement>
+            <!-- Siralama paneli SortPanel.cs tarafindan SortPanel.uxml ile doldurulur -->
+            <ui:VisualElement name="panel-sort" class="panel" />
             <ui:VisualElement name="panel-suggest" class="panel">
                 <ui:VisualElement class="aside"><ui:Label text="KİTAP ADI" class="lbl" /></ui:VisualElement>
                 <ui:VisualElement class="main"><ui:Label text="Öneri paneli: en yakın 5 başlık ve Edit Distance tablosu buraya gelecek." class="placeholder" /></ui:VisualElement>

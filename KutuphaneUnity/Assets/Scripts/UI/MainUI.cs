@@ -24,6 +24,7 @@ public class MainUI : MonoBehaviour
     Label footerNote;
     readonly Dictionary<string, Button> tabs = new Dictionary<string, Button>();
     readonly Dictionary<string, VisualElement> panels = new Dictionary<string, VisualElement>();
+    readonly Dictionary<string, PanelBase> panelImpls = new Dictionary<string, PanelBase>();
 
     void Awake()
     {
@@ -74,9 +75,22 @@ public class MainUI : MonoBehaviour
         ShowTab("sort");
     }
 
+    // Paneller Start'ta kurulur: bu noktada Bootstrap kitaplari yuklemis olur.
     void Start()
     {
         RefreshStatus();
+        if (Root == null || !Bootstrap.Ready) return;
+
+        panelImpls["sort"] = new SortPanel();
+
+        foreach (var kv in panelImpls) kv.Value.Build(panels[kv.Key]);
+        ShowTab(CurrentTab);
+    }
+
+    void Update()
+    {
+        if (CurrentTab != null && panelImpls.TryGetValue(CurrentTab, out var p))
+            p.Tick(Time.unscaledDeltaTime);
     }
 
     public void RefreshStatus()
@@ -99,6 +113,7 @@ public class MainUI : MonoBehaviour
         }
         CurrentTab = id;
         SetFooter(null, "Bu panel hazırlanıyor");
+        if (panelImpls.TryGetValue(id, out var p)) p.OnShow();
         TabChanged?.Invoke(id);
     }
 
