@@ -36,10 +36,8 @@
             <ui:VisualElement name="panel-suggest" class="panel" />
             <!-- Rezervasyon paneli SchedulePanel.cs tarafindan SchedulePanel.uxml ile doldurulur -->
             <ui:VisualElement name="panel-schedule" class="panel" />
-            <ui:VisualElement name="panel-perf" class="panel">
-                <ui:VisualElement class="aside"><ui:Label text="GÖREV" class="lbl" /></ui:VisualElement>
-                <ui:VisualElement class="main"><ui:Label text="Performans paneli: deney tablosu ve grafik buraya gelecek." class="placeholder" /></ui:VisualElement>
-            </ui:VisualElement>
+            <!-- Performans paneli PerfPanel.cs tarafindan PerfPanel.uxml ile doldurulur -->
+            <ui:VisualElement name="panel-perf" class="panel" />
         </ui:VisualElement>
 
         <!-- Alt bilgi cubugu: icerigi MainUI.SetFooter ile doldurulur -->

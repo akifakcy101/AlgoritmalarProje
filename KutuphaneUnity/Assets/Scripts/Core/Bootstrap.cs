@@ -12,6 +12,9 @@ public class Bootstrap : MonoBehaviour
     public static bool Ready { get; private set; }
     public static string Status { get; private set; } = "Yukleniyor...";
 
+    // Arka planda DLL cagrisi surerken (deney) kapanista bellek serbest birakilmaz.
+    public static volatile bool BackgroundWork;
+
     void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
@@ -64,6 +67,6 @@ public class Bootstrap : MonoBehaviour
 
     void OnApplicationQuit()
     {
-        if (Ready) AlgoNative.algo_unload();
+        if (Ready && !BackgroundWork) AlgoNative.algo_unload();
     }
 }

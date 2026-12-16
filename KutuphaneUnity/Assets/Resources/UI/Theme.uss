@@ -482,6 +482,56 @@
 .app .res-ok { color: #7FDCA8; }
 .app .res-bad { color: #F08C86; }
 
+/* ---------- Performans paneli ---------- */
+.chips { flex-direction: row; flex-wrap: wrap; }
+.app .chip,
+.app .chip:hover,
+.app .chip:focus,
+.app .chip:active {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    margin: 0 6px 6px 0;
+    padding: 0 10px;
+    border-width: 1px;
+    border-radius: 15px;
+    border-color: #2A2F3A;
+    background-color: #111318;
+    color: #9AA0AC;
+    font-size: 12px;
+}
+.app .chip:hover { color: #ECEAE4; }
+.app .chip.on,
+.app .chip.on:hover,
+.app .chip.on:focus {
+    border-color: #F0B24A;
+    background-color: #1F232C;
+    color: #ECEAE4;
+}
+.app .chip Label { font-size: 12px; color: #9AA0AC; }
+.app .chip.on Label { color: #ECEAE4; }
+.chip .chip-dot { opacity: 0.35; }
+.chip.on .chip-dot { opacity: 1; }
+.chip-dot { width: 8px; height: 8px; border-radius: 4px; margin-right: 6px; }
+.chip-inner { flex-direction: row; align-items: center; justify-content: center; }
+
+.seg-small > .seg-btn,
+.seg-small > .seg-btn:hover,
+.seg-small > .seg-btn:focus,
+.seg-small > .seg-btn:active { height: 24px; font-size: 11px; }
+.metric-seg { width: 270px; flex-shrink: 0; }
+.scale-seg { width: 150px; flex-shrink: 0; }
+
+.perf-progress { margin-top: 8px; }
+.chart-card { flex-grow: 1; }
+.chart-host { flex-grow: 1; margin-top: 6px; min-height: 200px; }
+.app .chart-axis { position: absolute; font-size: 11px; color: #9AA0AC; }
+.legend-row { margin-top: 8px; min-height: 16px; }
+.legend-pill { flex-direction: row; align-items: center; margin-right: 16px; }
+.app .grow-shrink { flex-grow: 1; flex-shrink: 1; }
+.legend-line { width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; }
+
 /* ---------- Bosluk siniflari (en sonda kalmali) ---------- */
 .app .mt { margin-top: 18px; }
 .app .mt-s { margin-top: 8px; }

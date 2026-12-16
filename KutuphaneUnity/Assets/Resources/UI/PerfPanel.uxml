@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Sol: deney ayarlari -->
+    <ui:VisualElement class="aside">
+        <ui:Label text="GÖREV" class="lbl" />
+        <ui:VisualElement name="seg-task" class="seg" />
+        <ui:Label text="ALGORİTMALAR" class="lbl mt" />
+        <ui:VisualElement name="algos" class="chips" />
+        <ui:Label name="input-lbl" text="GİRDİ TİPİ" class="lbl mt" />
+        <ui:VisualElement name="seg-input" class="seg" />
+        <ui:Label text="BOYUTLAR" class="lbl mt" />
+        <ui:VisualElement name="sizes" class="chips" />
+        <ui:Label text="TEKRAR (1 ISINMA + N)" class="lbl mt" />
+        <ui:VisualElement name="seg-repeat" class="seg" />
+
+        <ui:VisualElement class="spacer" />
+        <ui:Button name="btn-run" text="Çalıştır" class="btn btn-pri" />
+        <ui:Button name="btn-csv" text="CSV'ye aktar" class="btn mt-s" />
+    </ui:VisualElement>
+
+    <!-- Sag: grafik ve tablo -->
+    <ui:VisualElement class="main">
+        <ui:VisualElement class="card lane-compact chart-card">
+            <ui:Label name="headline" class="lane-title wrap" />
+            <ui:VisualElement class="row mt-s">
+                <ui:Label name="subline" class="muted small wrap grow-shrink" />
+                <ui:VisualElement name="seg-metric" class="seg seg-small metric-seg ml" />
+                <ui:VisualElement name="seg-scale" class="seg seg-small scale-seg ml" />
+            </ui:VisualElement>
+            <ui:VisualElement name="progress" class="progress perf-progress"><ui:VisualElement name="progress-fill" class="progress-fill" /></ui:VisualElement>
+            <ui:VisualElement name="legend" class="row legend-row" />
+            <ui:VisualElement name="chart-host" class="chart-host" />
+        </ui:VisualElement>
+        <ui:VisualElement name="table" class="card lane-compact" />
+    </ui:VisualElement>
+</ui:UXML>

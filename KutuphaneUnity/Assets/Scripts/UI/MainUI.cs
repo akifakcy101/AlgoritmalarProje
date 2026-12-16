@@ -85,6 +85,7 @@ public class MainUI : MonoBehaviour
         panelImpls["sort"] = new SortPanel();
         panelImpls["suggest"] = new SuggestPanel();
         panelImpls["schedule"] = new SchedulePanel();
+        panelImpls["perf"] = new PerfPanel();
 
         foreach (var kv in panelImpls) kv.Value.Build(panels[kv.Key]);
         ShowTab(CurrentTab);
@@ -118,6 +119,12 @@ public class MainUI : MonoBehaviour
         SetFooter(null, "Bu panel hazırlanıyor");
         if (panelImpls.TryGetValue(id, out var p)) p.OnShow();
         TabChanged?.Invoke(id);
+    }
+
+    // Deney calisirken diger sekmelere gecisi kapatir: C tarafi ayni anda tek cagri kabul eder.
+    public void SetBusy(bool busy)
+    {
+        foreach (var kv in tabs) kv.Value.SetEnabled(!busy || kv.Key == CurrentTab);
     }
 
     // Alt cubuk: (baslik, deger) ciftleri soldan saga, not en sagda.
