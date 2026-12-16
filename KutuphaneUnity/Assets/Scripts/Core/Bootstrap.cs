@@ -66,12 +66,4 @@ public class Bootstrap : MonoBehaviour
     {
         if (Ready) AlgoNative.algo_unload();
     }
-
-    // Gecici test gostergesi; arayuz kurulunca ust cubuga tasinacak.
-    void OnGUI()
-    {
-        var style = new GUIStyle(GUI.skin.label) { fontSize = 22 };
-        style.normal.textColor = Ready ? Color.green : Color.red;
-        GUI.Label(new Rect(20, 20, 1400, 40), Status, style);
-    }
 }

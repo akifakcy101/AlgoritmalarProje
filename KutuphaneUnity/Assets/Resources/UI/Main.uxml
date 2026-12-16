@@ -1,0 +1,61 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="app" class="app">
+
+        <!-- Ust cubuk -->
+        <ui:VisualElement class="topbar">
+            <ui:VisualElement class="brand">
+                <ui:VisualElement class="brand-icon">
+                    <ui:VisualElement class="spine spine-a" />
+                    <ui:VisualElement class="spine spine-b" />
+                    <ui:VisualElement class="spine spine-c" />
+                </ui:VisualElement>
+                <ui:Label text="Akıllı Kütüphane" class="brand-title" />
+                <ui:Label text="BMT317" class="muted small" />
+            </ui:VisualElement>
+            <ui:VisualElement class="tabs">
+                <ui:Button name="tab-search" text="Arama" class="tab" />
+                <ui:Button name="tab-sort" text="Sıralama" class="tab" />
+                <ui:Button name="tab-suggest" text="Öneri" class="tab" />
+                <ui:Button name="tab-schedule" text="Rezervasyon" class="tab" />
+                <ui:Button name="tab-perf" text="Performans" class="tab" />
+            </ui:VisualElement>
+            <ui:VisualElement class="spacer" />
+            <ui:VisualElement class="status">
+                <ui:VisualElement name="status-dot" class="dot" />
+                <ui:Label name="status-text" text="Yükleniyor..." class="muted small" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Paneller: her biri solda kontrol alani, sagda gorsel alan -->
+        <ui:VisualElement class="body">
+            <ui:VisualElement name="panel-search" class="panel">
+                <ui:VisualElement class="aside"><ui:Label text="ARANAN ISBN" class="lbl" /></ui:VisualElement>
+                <ui:VisualElement class="main"><ui:Label text="Arama paneli: Linear, Binary ve Interpolation Search rafları buraya gelecek." class="placeholder" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="panel-sort" class="panel">
+                <ui:VisualElement class="aside"><ui:Label text="KİTAP SAYISI" class="lbl" /></ui:VisualElement>
+                <ui:VisualElement class="main"><ui:Label text="Sıralama paneli: Merge Sort ve Quick Sort yarışı buraya gelecek." class="placeholder" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="panel-suggest" class="panel">
+                <ui:VisualElement class="aside"><ui:Label text="KİTAP ADI" class="lbl" /></ui:VisualElement>
+                <ui:VisualElement class="main"><ui:Label text="Öneri paneli: en yakın 5 başlık ve Edit Distance tablosu buraya gelecek." class="placeholder" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="panel-schedule" class="panel">
+                <ui:VisualElement class="aside"><ui:Label text="SEED VE TALEP" class="lbl" /></ui:VisualElement>
+                <ui:VisualElement class="main"><ui:Label text="Rezervasyon paneli: 09:00–21:00 zaman çizelgesi buraya gelecek." class="placeholder" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="panel-perf" class="panel">
+                <ui:VisualElement class="aside"><ui:Label text="GÖREV" class="lbl" /></ui:VisualElement>
+                <ui:VisualElement class="main"><ui:Label text="Performans paneli: deney tablosu ve grafik buraya gelecek." class="placeholder" /></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Alt bilgi cubugu: icerigi MainUI.SetFooter ile doldurulur -->
+        <ui:VisualElement class="footer">
+            <ui:VisualElement name="footer-stats" class="footer-stats" />
+            <ui:VisualElement class="spacer" />
+            <ui:Label name="footer-note" class="footer-note" />
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

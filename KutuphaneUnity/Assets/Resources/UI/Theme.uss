@@ -1,0 +1,173 @@
+/* Akilli Kutuphane koyu tema. Renkler tasarim taslaklariyla ayni. */
+
+.app {
+    flex-grow: 1;
+    background-color: #111318;
+}
+
+.app Label {
+    color: #ECEAE4;
+}
+
+.muted { color: #9AA0AC; }
+.app .muted { color: #9AA0AC; }
+.small { font-size: 12px; }
+.spacer { flex-grow: 1; }
+
+/* Ust cubuk */
+.topbar {
+    height: 56px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 20px;
+    background-color: #181B22;
+    border-bottom-width: 1px;
+    border-bottom-color: #2A2F3A;
+}
+
+.brand {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 28px;
+}
+
+.brand-icon {
+    flex-direction: row;
+    align-items: flex-end;
+    height: 20px;
+    margin-right: 10px;
+}
+
+.spine {
+    width: 5px;
+    margin-right: 2px;
+    border-radius: 1px;
+    background-color: #F0B24A;
+}
+.spine-a { height: 15px; }
+.spine-b { height: 19px; }
+.spine-c { height: 12px; rotate: 12deg; }
+
+.app .brand-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    margin-right: 8px;
+}
+
+/* Sekmeler (Unity'nin varsayilan dugme gorunumu ezilir) */
+.tabs {
+    flex-direction: row;
+    height: 56px;
+}
+
+.tabs > .tab,
+.tabs > .tab:hover,
+.tabs > .tab:focus,
+.tabs > .tab:active {
+    height: 56px;
+    margin: 0;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-radius: 0;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: #9AA0AC;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
+.tabs > .tab:hover { color: #ECEAE4; }
+
+.tabs > .tab.on,
+.tabs > .tab.on:hover,
+.tabs > .tab.on:focus {
+    color: #ECEAE4;
+    border-bottom-color: #F0B24A;
+}
+
+.status {
+    flex-direction: row;
+    align-items: center;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    margin-right: 8px;
+    background-color: #5CC98F;
+}
+.dot.err { background-color: #E5534B; }
+
+/* Govde ve paneller */
+.body {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.panel {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.aside {
+    width: 272px;
+    flex-shrink: 0;
+    padding: 20px;
+    background-color: #181B22;
+    border-right-width: 1px;
+    border-right-color: #2A2F3A;
+}
+
+.main {
+    flex-grow: 1;
+    padding: 20px 24px;
+}
+
+.card {
+    background-color: #181B22;
+    border-width: 1px;
+    border-color: #2A2F3A;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 14px;
+}
+
+.app .lbl {
+    font-size: 11px;
+    color: #9AA0AC;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.app .placeholder {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: #9AA0AC;
+    font-size: 14px;
+}
+
+/* Alt bilgi cubugu */
+.footer {
+    height: 48px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 20px;
+    background-color: #181B22;
+    border-top-width: 1px;
+    border-top-color: #2A2F3A;
+}
+
+.footer-stats { flex-direction: row; }
+.stat { margin-right: 36px; }
+.app .stat-label { font-size: 11px; color: #9AA0AC; }
+.app .stat-value { font-size: 14px; -unity-font-style: bold; }
+.app .footer-note { font-size: 12px; color: #9AA0AC; }
