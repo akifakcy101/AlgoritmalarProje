@@ -32,10 +32,8 @@
             <ui:VisualElement name="panel-search" class="panel" />
             <!-- Siralama paneli SortPanel.cs tarafindan SortPanel.uxml ile doldurulur -->
             <ui:VisualElement name="panel-sort" class="panel" />
-            <ui:VisualElement name="panel-suggest" class="panel">
-                <ui:VisualElement class="aside"><ui:Label text="KİTAP ADI" class="lbl" /></ui:VisualElement>
-                <ui:VisualElement class="main"><ui:Label text="Öneri paneli: en yakın 5 başlık ve Edit Distance tablosu buraya gelecek." class="placeholder" /></ui:VisualElement>
-            </ui:VisualElement>
+            <!-- Oneri paneli SuggestPanel.cs tarafindan SuggestPanel.uxml ile doldurulur -->
+            <ui:VisualElement name="panel-suggest" class="panel" />
             <ui:VisualElement name="panel-schedule" class="panel">
                 <ui:VisualElement class="aside"><ui:Label text="SEED VE TALEP" class="lbl" /></ui:VisualElement>
                 <ui:VisualElement class="main"><ui:Label text="Rezervasyon paneli: 09:00–21:00 zaman çizelgesi buraya gelecek." class="placeholder" /></ui:VisualElement>

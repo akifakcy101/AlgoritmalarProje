@@ -83,6 +83,7 @@ public class MainUI : MonoBehaviour
 
         panelImpls["search"] = new SearchPanel();
         panelImpls["sort"] = new SortPanel();
+        panelImpls["suggest"] = new SuggestPanel();
 
         foreach (var kv in panelImpls) kv.Value.Build(panels[kv.Key]);
         ShowTab(CurrentTab);

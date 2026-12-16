@@ -361,6 +361,86 @@
 .app .result-card .small { white-space: normal; }
 
 
+/* ---------- Oneri paneli ---------- */
+.row-top { flex-direction: row; align-items: flex-start; }
+.app .wrap { white-space: normal; }
+
+.app .sugg,
+.app .sugg:hover,
+.app .sugg:focus,
+.app .sugg:active {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    margin: 6px 0 0 0;
+    padding: 8px 10px;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: #2A2F3A;
+    background-color: #111318;
+}
+.app .sugg:hover { border-color: #3A404D; }
+.app .sugg.on,
+.app .sugg.on:hover,
+.app .sugg.on:focus {
+    border-color: #F0B24A;
+    background-color: rgba(240, 178, 74, 0.08);
+}
+.sugg-top { flex-direction: row; align-items: center; }
+.app .sugg-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 13px;
+    -unity-font-style: bold;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.app .sugg-pct { font-size: 12px; color: #9AA0AC; margin-left: 8px; }
+.sugg-bottom { flex-direction: row; align-items: center; margin-top: 6px; }
+.sugg-bar { flex-grow: 1; height: 3px; border-radius: 2px; background-color: #2A2F3A; }
+.sugg-fill { height: 3px; border-radius: 2px; background-color: #F0B24A; }
+.app .sugg-dist { font-size: 11px; color: #9AA0AC; margin-left: 8px; }
+
+.ed-card { flex-grow: 1; height: 100%; margin-bottom: 0; }
+.grid-host { flex-grow: 1; margin: 10px 0; align-items: flex-start; overflow: hidden; }
+.ed-grid { flex-direction: column; }
+.ed-row { flex-direction: row; }
+.app .ed-cell {
+    margin: 1px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    background-color: #1F232C;
+    color: #9AA0AC;
+    -unity-text-align: middle-center;
+}
+.app .ed-cell.empty { background-color: #181B22; border-color: #23272F; border-width: 1px; }
+.app .ed-cell.head { background-color: rgba(0, 0, 0, 0); color: #F0B24A; -unity-font-style: bold; }
+.app .ed-cell.cur { border-color: #F0B24A; color: #ECEAE4; }
+.app .ed-cell.path { background-color: rgba(92, 201, 143, 0.28); color: #ECEAE4; }
+.app .ed-cell.cost { border-color: #F0B24A; }
+.app .ed-cell.final { background-color: #5CC98F; color: #0E2417; -unity-font-style: bold; }
+
+.legend-inline { margin-top: 0; margin-right: 16px; }
+.sw-path { background-color: rgba(92, 201, 143, 0.28); border-color: rgba(0, 0, 0, 0); }
+.sw-final { background-color: #5CC98F; border-color: #5CC98F; }
+
+.side-col { width: 300px; flex-shrink: 0; margin-left: 20px; }
+.app .big-result { font-size: 30px; -unity-font-style: bold; color: #5CC98F; margin-bottom: 4px; }
+.op-row { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.app .op-kind {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #1A1405;
+    background-color: #F0B24A;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-right: 10px;
+}
+.app .op-text { font-size: 13px; white-space: normal; flex-shrink: 1; }
+.app .formula { color: #ECEAE4; }
+
 /* ---------- Bosluk siniflari (en sonda kalmali) ---------- */
 .app .mt { margin-top: 18px; }
 .app .mt-s { margin-top: 8px; }
