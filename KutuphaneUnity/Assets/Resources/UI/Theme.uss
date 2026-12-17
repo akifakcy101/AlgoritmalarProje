@@ -565,3 +565,59 @@
 
 /* Sol menu daha siki: secim etiketleri ve ayarlar ekrana sigsin */
 .app .aside-tight .mt { margin-top: 12px; }
+
+/* ---------- Oneri paneli: Edit Distance / LCS / Karsilastir ---------- */
+.sv { flex-grow: 1; flex-direction: row; align-items: stretch; }
+.sv > .ed-card { height: auto; }
+.sv > .side-col { align-self: flex-start; }
+.app .ed-cell.match { border-color: #5CC98F; }
+.sw-match { border-color: #5CC98F; }
+.app .lcs-name { width: 52px; flex-shrink: 0; }
+.app .lcs-text { -unity-font-style: normal; }
+.app .aside .sugg,
+.app .aside .sugg:hover,
+.app .aside .sugg:focus,
+.app .aside .sugg:active { padding: 6px 10px; margin-top: 5px; }
+.cmp-view { flex-grow: 1; }
+.cmp-cols { flex-direction: row; align-items: flex-start; }
+.cmp-col { flex-grow: 1; flex-basis: 0; }
+.ml-col { margin-left: 14px; }
+.app .both-tag { font-size: 10px; color: #7FDCA8; margin-top: 4px; }
+
+/* ---------- Rezervasyon paneli: cok salon ---------- */
+.app .algo-fixed {
+    height: 36px;
+    padding-left: 12px;
+    -unity-text-align: middle-left;
+    background-color: #111318;
+    border-width: 1px;
+    border-color: #2A2F3A;
+    border-radius: 8px;
+}
+.sweep-swatch { width: 3px; height: 12px; margin-left: 5px; margin-right: 14px; background-color: #F0B24A; }
+.sweep-swatch.peak { background-color: #E5534B; }
+.app .tl-room { font-size: 12px; -unity-font-style: bold; color: #4A505C; }
+.app .tl-room.open { color: #ECEAE4; }
+.app .tl-bar.room-bar { border-color: rgba(0, 0, 0, 0.35); }
+.app .tl-bar.room-bar.current { border-width: 2px; border-color: #ECEAE4; }
+.tl-sweep { position: absolute; top: 0; bottom: 0; width: 2px; translate: -1px 0; background-color: #F0B24A; }
+.tl-sweep.peak { background-color: #E5534B; }
+.mv { flex-grow: 1; }
+.mv-bottom { flex-grow: 1; flex-direction: row; }
+.app .heap-card { flex-grow: 1; margin-bottom: 0; }
+.app .sum-card { width: 300px; flex-shrink: 0; margin-left: 14px; margin-bottom: 0; }
+.heap-canvas { flex-grow: 1; min-height: 150px; margin-top: 8px; margin-bottom: 6px; }
+.app .hp-node {
+    position: absolute;
+    font-size: 11px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    background-color: #1F232C;
+    border-width: 1px;
+    border-left-width: 4px;
+    border-color: #2A2F3A;
+    border-radius: 6px;
+}
+.app .hp-node.hp-cmp { border-color: #F0B24A; background-color: rgba(240, 178, 74, 0.14); }
+.app .hp-node.hp-swap { border-color: #6EA0FF; background-color: rgba(110, 160, 255, 0.16); }
+.app .hp-node.hp-new { border-color: #5CC98F; background-color: rgba(92, 201, 143, 0.16); }

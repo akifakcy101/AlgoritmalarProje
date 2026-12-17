@@ -33,13 +33,13 @@ public class PerfPanel : PanelBase
             inputVals = new[] { AlgoNative.INPUT_RANDOM, AlgoNative.INPUT_SORTED, AlgoNative.INPUT_REVERSED, AlgoNative.INPUT_DUPLICATES }, sizes = StdSizes,
             note = "n adet tam sayı anahtar · Bubble, Selection ve Insertion 50.000'de tek ölçümde 1–8 sn sürer, bu boyut varsayılan kapalı" },
         new TaskDef { name = "Öneri", csv = "suggest",
-            algos = new[] { "İki satır", "Budamalı", "Tam tablo" }, algoCsv = new[] { "tworow", "pruned", "full" },
+            algos = new[] { "ED iki satır", "ED budamalı", "ED tam tablo", "LCS" }, algoCsv = new[] { "tworow", "pruned", "full", "lcs" },
             inputs = new string[0], inputCsv = new[] { "none" }, inputVals = new[] { 0 }, sizes = StdSizes,
-            note = "Süre sorgu başına (20 hatalı sorgu) · karşılaştırma 20 sorgunun toplamı · 50.000'de birkaç saniye sürer" },
+            note = "ED = Edit Distance · LCS iki satır ve budamalı · süre sorgu başına (20 hatalı sorgu) · karşılaştırma 20 sorgunun toplamı" },
         new TaskDef { name = "Salon", csv = "schedule",
-            algos = new[] { "Greedy", "DP", "Kaba kuvvet" }, algoCsv = new[] { "greedy", "dp", "brute" },
+            algos = new[] { "Greedy", "DP", "Kaba kuvvet", "Çok salon" }, algoCsv = new[] { "greedy", "dp", "brute", "partition" },
             inputs = new string[0], inputCsv = new[] { "none" }, inputVals = new[] { 0 }, sizes = new[] { 10, 15, 20, 1000, 50000 },
-            note = "Kaba kuvvet en fazla 20 talepte çalışır · büyük n'de yalnızca Greedy ve DP" }
+            note = "Kaba kuvvet en fazla 20 talepte çalışır · Çok salon = Interval Partitioning (min-heap), sonucu salon sayısı" }
     };
     static readonly Color[] AlgoColors = AlgoInfo.Palette;
 

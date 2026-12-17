@@ -1,57 +1,69 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Sol: arama kutusu ve oneriler -->
-    <ui:VisualElement class="aside">
+    <!-- Sol: arama kutusu, algoritma secimi ve oneriler -->
+    <ui:VisualElement class="aside aside-tight">
         <ui:Label text="KİTAP ADI" class="lbl" />
         <ui:TextField name="query" class="field" />
-        <ui:Label name="query-hint" text="Yazdıkça aranır" class="muted small mt-s" />
         <ui:Button name="btn-typo" text="Rastgele hatalı başlık" class="btn mt-s" />
 
-        <ui:Label text="EN YAKIN 5 BAŞLIK" class="lbl mt" />
+        <ui:Label text="ALGORİTMA" class="lbl mt" />
+        <ui:VisualElement name="seg-algo" class="seg" />
+
+        <ui:Label name="list-lbl" text="EN YAKIN 5 BAŞLIK" class="lbl mt" />
         <ui:VisualElement name="sugg-list" />
+        <ui:Label name="cmp-hint" text="Sağdaki listelerde bir başlığa basınca o algoritmanın tablosu açılır." class="muted small wrap mt-s" />
 
         <ui:VisualElement class="spacer" />
-        <ui:VisualElement class="row space-between">
-            <ui:Label text="TABLO HIZI" class="lbl" />
-            <ui:Label name="speed-text" class="small" />
-        </ui:VisualElement>
-        <ui:Slider name="speed" low-value="10" high-value="400" value="80" class="slider" />
-        <ui:VisualElement class="row mt-s">
-            <ui:Button name="btn-replay" text="Tekrar doldur" class="btn grow" />
-            <ui:Button name="btn-instant" text="Hemen göster" class="btn grow ml" />
+        <ui:VisualElement name="table-controls">
+            <ui:VisualElement class="row space-between">
+                <ui:Label text="TABLO HIZI" class="lbl" />
+                <ui:Label name="speed-text" class="small" />
+            </ui:VisualElement>
+            <ui:Slider name="speed" low-value="10" high-value="400" value="80" class="slider" />
+            <ui:VisualElement class="row mt-s">
+                <ui:Button name="btn-replay" text="Tekrar doldur" class="btn grow" />
+                <ui:Button name="btn-instant" text="Hemen göster" class="btn grow ml" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 
-    <!-- Sag: DP tablosu ve sonuc kartlari -->
-    <ui:VisualElement class="main row-top">
-        <ui:VisualElement class="card ed-card">
-            <ui:VisualElement class="row">
-                <ui:Label text="Edit Distance tablosu" class="lane-title" />
-                <ui:Label text="satır: yazılan · sütun: seçilen başlık" class="muted small ml-l" />
+    <!-- Sag: tek algoritma ya da karsilastirma gorunumu -->
+    <ui:VisualElement class="main">
+        <ui:VisualElement name="single-view" class="sv">
+            <ui:VisualElement class="card ed-card">
+                <ui:VisualElement class="row">
+                    <ui:Label name="table-title" text="Edit Distance tablosu" class="lane-title" />
+                    <ui:Label text="satır: yazılan · sütun: seçilen başlık" class="muted small ml-l" />
+                </ui:VisualElement>
+                <ui:VisualElement name="grid-host" class="grid-host">
+                    <ui:VisualElement name="grid" class="ed-grid" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row">
+                    <ui:VisualElement class="legend-item legend-inline"><ui:VisualElement class="swatch sw-path" /><ui:Label text="Geri izleme yolu" class="muted small" /></ui:VisualElement>
+                    <ui:VisualElement class="legend-item legend-inline"><ui:VisualElement name="sw-mid" class="swatch sw-cmp" /><ui:Label name="lg-mid" text="Maliyetli adım" class="muted small" /></ui:VisualElement>
+                    <ui:VisualElement class="legend-item legend-inline"><ui:VisualElement class="swatch sw-final" /><ui:Label name="lg-final" text="Sonuç = mesafe" class="muted small" /></ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="grid-host" class="grid-host">
-                <ui:VisualElement name="grid" class="ed-grid" />
-            </ui:VisualElement>
-            <ui:VisualElement class="row">
-                <ui:VisualElement class="legend-item legend-inline"><ui:VisualElement class="swatch sw-path" /><ui:Label text="Düzeltme yolu" class="muted small" /></ui:VisualElement>
-                <ui:VisualElement class="legend-item legend-inline"><ui:VisualElement class="swatch sw-cmp" /><ui:Label text="Maliyetli adım" class="muted small" /></ui:VisualElement>
-                <ui:VisualElement class="legend-item legend-inline"><ui:VisualElement class="swatch sw-final" /><ui:Label text="Sonuç = mesafe" class="muted small" /></ui:VisualElement>
+
+            <ui:VisualElement class="side-col">
+                <ui:VisualElement class="card">
+                    <ui:Label text="SONUÇ" class="lbl" />
+                    <ui:Label name="dist" class="big-result" />
+                    <ui:Label name="pair" class="muted small wrap" />
+                </ui:VisualElement>
+                <ui:VisualElement class="card">
+                    <ui:Label name="ops-title" text="YOL ÜZERİNDEKİ İŞLEMLER" class="lbl" />
+                    <ui:VisualElement name="ops" />
+                </ui:VisualElement>
+                <ui:VisualElement class="card">
+                    <ui:Label text="HER HÜCRE" class="lbl" />
+                    <ui:Label name="formula" class="small wrap formula" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement class="side-col">
-            <ui:VisualElement class="card">
-                <ui:Label text="SONUÇ" class="lbl" />
-                <ui:Label name="dist" class="big-result" />
-                <ui:Label name="pair" class="muted small wrap" />
-            </ui:VisualElement>
-            <ui:VisualElement class="card">
-                <ui:Label text="YOL ÜZERİNDEKİ İŞLEMLER" class="lbl" />
-                <ui:VisualElement name="ops" />
-            </ui:VisualElement>
-            <ui:VisualElement class="card">
-                <ui:Label text="HER HÜCRE" class="lbl" />
-                <ui:Label class="small wrap formula" text="D[i][j] = min(&#10;   D[i-1][j] + 1       silme&#10;   D[i][j-1] + 1       ekleme&#10;   D[i-1][j-1] + 0/1   değiştirme&#10;)" />
-            </ui:VisualElement>
+        <ui:VisualElement name="compare-view" class="cmp-view">
+            <ui:VisualElement name="cmp-cols" class="cmp-cols" />
+            <ui:VisualElement name="cmp-summary" class="card lane-compact" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

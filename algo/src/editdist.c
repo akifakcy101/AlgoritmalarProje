@@ -5,6 +5,12 @@
  * - Tam tablo: En iyi / Ortalama / En kotu O(m * n) zaman, O(m * n) bellek
  * - Iki satir: En iyi / Ortalama / En kotu O(m * n) zaman, O(min(m, n)) veya O(n) bellek
  * - Oneri (N kitap): O(N * m * L) zaman; uzunluk farki budamasiyla pratikte cok daha hizli
+ *
+ * LCS (Longest Common Subsequence, En Uzun Ortak Alt Dizi):
+ * - Tam tablo: O(m * n) zaman, O(m * n) bellek
+ * - Iki satir: O(m * n) zaman, O(n) bellek
+ * - Oneride siralama olcusu: m + n - 2 * LCS (yalnizca ekleme/silme ile duzeltme sayisi).
+ *   Bu deger en az |m - n| oldugu icin ayni uzunluk farki budamasi LCS'de de gecerlidir.
  */
 #include <ctype.h>
 #include <stdlib.h>
@@ -77,6 +83,90 @@ int edit_distance_table(const char *a, const char *b, int *outTable, int maxCell
         cfree(lb);
         return ans;
     }
+}
+
+static int max2_int(int a, int b) {
+    return (a > b) ? a : b;
+}
+
+/* LCS tam tablo: D[i][j] = a[i-1] == b[j-1] ? D[i-1][j-1] + 1 : max(D[i-1][j], D[i][j-1]) */
+int lcs_table(const char *a, const char *b, int *outTable, int maxCells) {
+    int m, n, i, j;
+    char *la, *lb;
+
+    if (!a || !b || !outTable || maxCells <= 0) return -1;
+
+    m = (int)strlen(a);
+    n = (int)strlen(b);
+    if ((long long)(m + 1) * (long long)(n + 1) > (long long)maxCells) {
+        return -1;
+    }
+
+    la = (char *)cmalloc((size_t)(m + 1));
+    lb = (char *)cmalloc((size_t)(n + 1));
+    if (!la || !lb) {
+        cfree(la);
+        cfree(lb);
+        return -1;
+    }
+    to_lower_copy(a, la, m + 1);
+    to_lower_copy(b, lb, n + 1);
+
+    for (i = 0; i <= m; i++) {
+        outTable[i * (n + 1) + 0] = 0;
+        g_moves++;
+        log_step(STEP_CELL, i, 0);
+    }
+    for (j = 1; j <= n; j++) {
+        outTable[j] = 0;
+        g_moves++;
+        log_step(STEP_CELL, 0, j);
+    }
+
+    for (i = 1; i <= m; i++) {
+        for (j = 1; j <= n; j++) {
+            g_cmp++;
+            if (la[i - 1] == lb[j - 1]) {
+                outTable[i * (n + 1) + j] = outTable[(i - 1) * (n + 1) + (j - 1)] + 1;
+            } else {
+                outTable[i * (n + 1) + j] = max2_int(outTable[(i - 1) * (n + 1) + j],
+                                                     outTable[i * (n + 1) + (j - 1)]);
+            }
+            g_moves++;
+            log_step(STEP_CELL, i, j);
+        }
+    }
+
+    {
+        int ans = outTable[m * (n + 1) + n];
+        cfree(la);
+        cfree(lb);
+        return ans;
+    }
+}
+
+/* LCS iki satirli surum: yalnizca onceki ve simdiki satir tutulur. */
+static int lcs_two_row_lower(const char *la, int m, const char *lb, int n,
+                             int *prev, int *curr) {
+    int i, j;
+    for (j = 0; j <= n; j++) {
+        prev[j] = 0;
+        g_moves++;
+    }
+    for (i = 1; i <= m; i++) {
+        curr[0] = 0;
+        g_moves++;
+        for (j = 1; j <= n; j++) {
+            g_cmp++;
+            if (la[i - 1] == lb[j - 1]) curr[j] = prev[j - 1] + 1;
+            else curr[j] = max2_int(prev[j], curr[j - 1]);
+            g_moves++;
+        }
+        for (j = 0; j <= n; j++) {
+            prev[j] = curr[j];
+        }
+    }
+    return prev[n];
 }
 
 static int edit_two_row_lower(const char *la, int m, const char *lb, int n,
@@ -162,7 +252,8 @@ int edit_distance_two_row(const char *a, const char *b) {
     return ans;
 }
 
-/* mode: 0 = iki satir budamasiz, 1 = iki satir budamali, 2 = tam tablo */
+/* mode: 0 = iki satir budamasiz, 1 = iki satir budamali, 2 = tam tablo,
+ *       3 = LCS iki satir budamali (mesafe = m + n - 2 * LCS) */
 int edit_suggest_n(const char *query, int limitN, int k, int mode,
                    int *outIdx, int *outDist) {
     int qlen;
@@ -179,6 +270,7 @@ int edit_suggest_n(const char *query, int limitN, int k, int mode,
 
     if (!query || !outIdx || !outDist || !g_books || g_bookCount <= 0) return -1;
     if (k < 1 || k > 10 || limitN <= 0 || limitN > g_bookCount) return -1;
+    if (mode < 0 || mode > 3) return -1;
 
     qlen = (int)strlen(query);
     lq = (char *)cmalloc((size_t)(qlen + 1));
@@ -207,7 +299,7 @@ int edit_suggest_n(const char *query, int limitN, int k, int mode,
         int dist;
         int pos;
 
-        if (mode == 1 && count == k) {
+        if ((mode == 1 || mode == 3) && count == k) {
             int diff = qlen - tlen;
             if (diff < 0) diff = -diff;
             if (diff > topDist[k - 1]) {
@@ -218,6 +310,8 @@ int edit_suggest_n(const char *query, int limitN, int k, int mode,
         to_lower_copy(g_books[i].title, lt, sizeof(lt));
         if (mode == 2) {
             dist = edit_full_table_lower(lq, qlen, lt, tlen, fullTbl);
+        } else if (mode == 3) {
+            dist = qlen + tlen - 2 * lcs_two_row_lower(lq, qlen, lt, tlen, prev, curr);
         } else {
             dist = edit_two_row_lower(lq, qlen, lt, tlen, prev, curr);
         }

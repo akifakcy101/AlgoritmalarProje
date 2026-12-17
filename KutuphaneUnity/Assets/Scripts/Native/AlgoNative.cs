@@ -14,6 +14,7 @@ public static class AlgoNative
     public const int STEP_CELL    = 5;
     public const int STEP_ACCEPT  = 6;
     public const int STEP_REJECT  = 7;
+    public const int STEP_NEWROOM = 8;   // Interval Partitioning: yeni salon acildi (a = talep id, b = salon)
 
     public const int SEARCH_LINEAR = 0;
     public const int SEARCH_BINARY = 1;
@@ -37,6 +38,7 @@ public static class AlgoNative
     public const int SCHED_GREEDY = 0;
     public const int SCHED_DP     = 1;
     public const int SCHED_BRUTE  = 2;
+    public const int SCHED_PARTITION = 3; // cok salon: outAccepted[i] = salon, donus = salon sayisi
 
     public const int TASK_SEARCH   = 0;
     public const int TASK_SORT     = 1;
@@ -131,6 +133,13 @@ public static class AlgoNative
 
     [DllImport(DLL, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
     public static extern int algo_edit_table(string a, string b, [Out] int[] outTable, int maxCells);
+
+    [DllImport(DLL, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+    public static extern int algo_lcs_table(string a, string b, [Out] int[] outTable, int maxCells);
+
+    // outLcs[i] = sorgu ile i. basligin en uzun ortak alt dizi uzunlugu
+    [DllImport(DLL, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+    public static extern int algo_suggest_lcs(string query, int k, [Out] int[] outIdx, [Out] int[] outLcs, out Stats st);
 
     [DllImport(DLL, CallingConvention = CallingConvention.Cdecl)]
     public static extern int algo_gen_requests([Out] Request[] outReq, int n, uint seed);

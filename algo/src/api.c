@@ -152,6 +152,46 @@ API int algo_edit_table(const char *a, const char *b, int *outTable, int maxCell
     return edit_distance_table(a, b, outTable, maxCells);
 }
 
+API int algo_lcs_table(const char *a, const char *b, int *outTable, int maxCells) {
+    if (!a || !b || !outTable || maxCells <= 0) {
+        return -1;
+    }
+    step_clear();
+    stats_reset();
+    return lcs_table(a, b, outTable, maxCells);
+}
+
+/* LCS ile en yakin k baslik. outLcs[i] = sorgu ile i. basligin ortak alt dizi uzunlugu. */
+API int algo_suggest_lcs(const char *query, int k, int *outIdx, int *outLcs, Stats *st) {
+    int prevLog;
+    int cnt, i, qlen;
+    double ms;
+
+    zero_stats(st);
+    if (!g_books || g_bookCount <= 0 || !query || !outIdx || !outLcs || k < 1 || k > 10) {
+        return -1;
+    }
+
+    step_clear();
+    stats_reset();
+    prevLog = step_suspend();
+    timer_start();
+
+    cnt = edit_suggest_n(query, g_bookCount, k, 3, outIdx, outLcs);
+
+    ms = timer_ms();
+    step_resume(prevLog);
+
+    if (cnt < 0) return -1;
+    qlen = (int)strlen(query);
+    for (i = 0; i < cnt; i++) {
+        int tlen = (int)strlen(g_books[outIdx[i]].title);
+        outLcs[i] = (qlen + tlen - outLcs[i]) / 2;   /* mesafe -> LCS uzunlugu */
+    }
+    stats_fill(st, ms, (long long)cnt);
+    return cnt;
+}
+
 API int algo_gen_requests(Request *out, int n, unsigned int seed) {
     if (!out || n <= 0) return -1;
     gen_requests_impl(out, n, seed);
@@ -166,7 +206,7 @@ API long long algo_schedule(int algo, const Request *req, int n,
 
     zero_stats(st);
     if (!req || !outAccepted || n <= 0) return -1LL;
-    if (algo != SCHED_GREEDY && algo != SCHED_DP && algo != SCHED_BRUTE) return -1LL;
+    if (algo < SCHED_GREEDY || algo > SCHED_PARTITION) return -1LL;
     if (algo == SCHED_BRUTE && n > 20) return -1LL;
 
     step_clear();

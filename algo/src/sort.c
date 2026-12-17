@@ -261,7 +261,17 @@ int sort_quick_ints(int *arr, int n) {
 
 /* --- Rezervasyon icin bitis saatine gore kararli Merge Sort --- */
 
-static void merge_req_range(SchedItem *a, SchedItem *tmp, int lo, int mid, int hi) {
+/* byStart = 0: bitise gore (esitlikte baslangic), byStart = 1: baslangica gore (esitlikte bitis) */
+static int req_before(const SchedItem *x, const SchedItem *y, int byStart) {
+    if (byStart) {
+        if (x->start != y->start) return x->start < y->start;
+        return x->end <= y->end;
+    }
+    if (x->end != y->end) return x->end < y->end;
+    return x->start <= y->start;
+}
+
+static void merge_req_range(SchedItem *a, SchedItem *tmp, int lo, int mid, int hi, int byStart) {
     int i = lo;
     int j = mid + 1;
     int k = lo;
@@ -272,8 +282,7 @@ static void merge_req_range(SchedItem *a, SchedItem *tmp, int lo, int mid, int h
 
     while (i <= mid && j <= hi) {
         g_cmp++;
-        if (tmp[i].end < tmp[j].end ||
-            (tmp[i].end == tmp[j].end && tmp[i].start <= tmp[j].start)) {
+        if (req_before(&tmp[i], &tmp[j], byStart)) {
             a[k++] = tmp[i++];
         } else {
             a[k++] = tmp[j++];
@@ -290,14 +299,14 @@ static void merge_req_range(SchedItem *a, SchedItem *tmp, int lo, int mid, int h
     }
 }
 
-static void merge_req_rec(SchedItem *a, SchedItem *tmp, int lo, int hi) {
+static void merge_req_rec(SchedItem *a, SchedItem *tmp, int lo, int hi, int byStart) {
     int mid;
     if (lo >= hi) return;
     depth_enter();
     mid = lo + (hi - lo) / 2;
-    merge_req_rec(a, tmp, lo, mid);
-    merge_req_rec(a, tmp, mid + 1, hi);
-    merge_req_range(a, tmp, lo, mid, hi);
+    merge_req_rec(a, tmp, lo, mid, byStart);
+    merge_req_rec(a, tmp, mid + 1, hi, byStart);
+    merge_req_range(a, tmp, lo, mid, hi, byStart);
     depth_leave();
 }
 
@@ -307,7 +316,18 @@ int sort_merge_requests_by_end(SchedItem *items, int n) {
     if (n == 1) return 0;
     tmp = (SchedItem *)cmalloc((size_t)n * sizeof(SchedItem));
     if (!tmp) return -1;
-    merge_req_rec(items, tmp, 0, n - 1);
+    merge_req_rec(items, tmp, 0, n - 1, 0);
+    cfree(tmp);
+    return 0;
+}
+
+int sort_merge_requests_by_start(SchedItem *items, int n) {
+    SchedItem *tmp;
+    if (!items || n <= 0) return -1;
+    if (n == 1) return 0;
+    tmp = (SchedItem *)cmalloc((size_t)n * sizeof(SchedItem));
+    if (!tmp) return -1;
+    merge_req_rec(items, tmp, 0, n - 1, 1);
     cfree(tmp);
     return 0;
 }

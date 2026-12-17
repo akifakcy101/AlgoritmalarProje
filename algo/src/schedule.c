@@ -3,11 +3,15 @@
  *   - Greedy (Activity Selection)
  *   - DP (Weighted Interval Scheduling)
  *   - Kaba Kuvvet (Brute Force, n <= 20)
+ *   - Interval Partitioning (birden fazla salon, min-heap ile)
  *
  * Zaman / Bellek Karmasikligi:
  * - Greedy: En iyi / Ortalama / En kotu O(n log n) zaman (siralama), O(n) bellek
  * - DP:     En iyi / Ortalama / En kotu O(n log n) zaman (siralama + ikili arama), O(n) bellek
  * - Brute:  En iyi / Ortalama / En kotu O(n * 2^n) zaman (n <= 20), O(n) bellek
+ * - Interval Partitioning: O(n log n) zaman (baslangica gore siralama + her talepte
+ *   heap islemi O(log k), k = salon sayisi), O(n) bellek. Bulunan salon sayisi,
+ *   ayni anda cakisan en fazla talep sayisina esittir; bu yuzden en azdir.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -154,6 +158,88 @@ static long long run_brute(const SchedItem *items, int n, int *acceptedSorted) {
     return bestScore;
 }
 
+/* --- Interval Partitioning ---
+ * Talepler baslangic saatine gore islenir. Min-heap, salonlari en erken bosalacak
+ * olandan baslayarak tutar (esitlikte kucuk salon numarasi once). En erken bosalan
+ * salon talep baslamadan bosaliyorsa talep oraya gider, yoksa yeni salon acilir.
+ * Adimlar: COMPARE (talep id, heap'in tepesindeki salon), ACCEPT (talep id, salon),
+ * NEWROOM (talep id, yeni salon), SWAP (heap konumu i, heap konumu j). */
+
+static int heap_less(const int *hEnd, const int *hRoom, int i, int j) {
+    g_cmp++;
+    if (hEnd[i] != hEnd[j]) return hEnd[i] < hEnd[j];
+    return hRoom[i] < hRoom[j];
+}
+
+static void heap_swap(int *hEnd, int *hRoom, int i, int j) {
+    int t = hEnd[i]; hEnd[i] = hEnd[j]; hEnd[j] = t;
+    t = hRoom[i]; hRoom[i] = hRoom[j]; hRoom[j] = t;
+    g_moves++;
+    log_step(STEP_SWAP, i, j);
+}
+
+static void heap_sift_up(int *hEnd, int *hRoom, int i) {
+    while (i > 0) {
+        int parent = (i - 1) / 2;
+        if (!heap_less(hEnd, hRoom, i, parent)) break;
+        heap_swap(hEnd, hRoom, i, parent);
+        i = parent;
+    }
+}
+
+static void heap_sift_down(int *hEnd, int *hRoom, int i, int size) {
+    for (;;) {
+        int left = 2 * i + 1;
+        int smallest = i;
+        if (left < size && heap_less(hEnd, hRoom, left, smallest)) smallest = left;
+        if (left + 1 < size && heap_less(hEnd, hRoom, left + 1, smallest)) smallest = left + 1;
+        if (smallest == i) break;
+        heap_swap(hEnd, hRoom, i, smallest);
+        i = smallest;
+    }
+}
+
+/* items baslangica gore sirali. roomSorted[i] = i. talebin salonu. Donus: salon sayisi. */
+static long long run_partition(const SchedItem *items, int n, int *roomSorted) {
+    int *hEnd = (int *)cmalloc((size_t)n * sizeof(int));
+    int *hRoom = (int *)cmalloc((size_t)n * sizeof(int));
+    int size = 0, rooms = 0, i;
+
+    if (!hEnd || !hRoom) {
+        cfree(hEnd);
+        cfree(hRoom);
+        return -1LL;
+    }
+
+    for (i = 0; i < n; i++) {
+        int room;
+        if (size > 0) {
+            log_step(STEP_COMPARE, items[i].id, hRoom[0]);
+            g_cmp++;
+        }
+        if (size > 0 && hEnd[0] <= items[i].start) {
+            room = hRoom[0];
+            log_step(STEP_ACCEPT, items[i].id, room);
+            hEnd[0] = items[i].end;
+            g_moves++;
+            heap_sift_down(hEnd, hRoom, 0, size);
+        } else {
+            room = rooms++;
+            log_step(STEP_NEWROOM, items[i].id, room);
+            hEnd[size] = items[i].end;
+            hRoom[size] = room;
+            g_moves++;
+            size++;
+            heap_sift_up(hEnd, hRoom, size - 1);
+        }
+        roomSorted[i] = room;
+    }
+
+    cfree(hEnd);
+    cfree(hRoom);
+    return (long long)rooms;
+}
+
 long long schedule_run(int algo, const Request *req, int n,
                        int *outAccepted, Stats *st) {
     SchedItem *items;
@@ -163,7 +249,7 @@ long long schedule_run(int algo, const Request *req, int n,
     (void)st;
 
     if (!req || n <= 0) return -1LL;
-    if (algo != SCHED_GREEDY && algo != SCHED_DP && algo != SCHED_BRUTE) return -1LL;
+    if (algo < SCHED_GREEDY || algo > SCHED_PARTITION) return -1LL;
     if (algo == SCHED_BRUTE && n > 20) return -1LL;
 
     items = (SchedItem *)cmalloc((size_t)n * sizeof(SchedItem));
@@ -183,9 +269,13 @@ long long schedule_run(int algo, const Request *req, int n,
         acceptedSorted[i] = 0;
     }
 
-    sort_merge_requests_by_end(items, n);
+    /* Interval Partitioning baslangica, digerleri bitise gore sirali calisir. */
+    if (algo == SCHED_PARTITION) sort_merge_requests_by_start(items, n);
+    else sort_merge_requests_by_end(items, n);
 
-    if (algo == SCHED_GREEDY) {
+    if (algo == SCHED_PARTITION) {
+        total = run_partition(items, n, acceptedSorted);
+    } else if (algo == SCHED_GREEDY) {
         total = run_greedy(items, n, acceptedSorted);
     } else if (algo == SCHED_DP) {
         total = run_dp(items, n, acceptedSorted);

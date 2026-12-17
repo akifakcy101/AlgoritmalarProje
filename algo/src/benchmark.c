@@ -209,7 +209,7 @@ static int bench_suggest(int algo, int n, int repeats, Stats *out) {
     long long lastCmp = 0, lastMoves = 0, lastBytes = 0, lastRes = 0;
 
     if (!g_books || g_bookCount <= 0 || n > g_bookCount) return -1;
-    if (algo < 0 || algo > 2) return -1;
+    if (algo < 0 || algo > 3) return -1;   /* 3 = LCS */
 
     times = (double *)malloc((size_t)repeats * sizeof(double));
     if (!times) return -1;
@@ -254,7 +254,7 @@ static int bench_schedule(int algo, int n, int repeats, Stats *out) {
     long long lastCmp = 0, lastMoves = 0, lastBytes = 0, lastRes = 0;
     int lastDepth = 0;
 
-    if (algo != SCHED_GREEDY && algo != SCHED_DP && algo != SCHED_BRUTE) return -1;
+    if (algo < SCHED_GREEDY || algo > SCHED_PARTITION) return -1;
     if (algo == SCHED_BRUTE && n > 20) return -1;
 
     reqs = (Request *)malloc((size_t)n * sizeof(Request));

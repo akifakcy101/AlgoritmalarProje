@@ -73,6 +73,7 @@ int  sort_quick_books(int key, int *order, int n);
 int  sort_merge_ints(int *arr, int n);
 int  sort_quick_ints(int *arr, int n);
 int  sort_merge_requests_by_end(SchedItem *items, int n);
+int  sort_merge_requests_by_start(SchedItem *items, int n);
 int  sort_books(int algo, int key, int *order, int n);
 int  sort_ints(int algo, int *arr, int n);
 
@@ -81,6 +82,7 @@ int edit_distance_table(const char *a, const char *b, int *outTable, int maxCell
 int edit_distance_two_row(const char *a, const char *b);
 int edit_suggest_n(const char *query, int limitN, int k, int mode,
                    int *outIdx, int *outDist);
+int lcs_table(const char *a, const char *b, int *outTable, int maxCells);
 
 /* Rezervasyon (schedule.c) */
 void      gen_requests_impl(Request *out, int n, unsigned int seed);

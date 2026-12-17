@@ -274,6 +274,62 @@ int main(int argc, char **argv) {
         }
     }
 
+    /* 10. LCS: bilinen ornekler, tablo ve oneri */
+    {
+        int tbl[65 * 65];
+        int l1 = algo_lcs_table("ABCBDAB", "BDCABA", tbl, 65 * 65);
+        int l2 = algo_lcs_table("", "abc", tbl, 65 * 65);
+        int l3 = algo_lcs_table("Kutuphane", "kutuphane", tbl, 65 * 65);
+        int outIdx[5], outLcs[5];
+        Stats st;
+        Book b0;
+        int cnt, lcsOk;
+        algo_get_book(0, &b0);
+        cnt = algo_suggest_lcs(b0.title, 5, outIdx, outLcs, &st);
+        lcsOk = (l1 == 4 && l2 == 0 && l3 == 9 && cnt > 0 && outLcs[0] == (int)strlen(b0.title));
+        printf("[10] LCS: ABCBDAB-BDCABA=%d, empty-abc=%d, same=%d, suggest_lcs[0]=%d/%d -> %s\n",
+               l1, l2, l3, cnt > 0 ? outLcs[0] : -1, (int)strlen(b0.title), lcsOk ? "PASS" : "FAIL");
+        if (!lcsOk) fail = 1;
+    }
+
+    /* 11. Interval Partitioning: salon sayisi = ayni anda cakisan en fazla talep,
+     *     ayni salondaki talepler cakismaz (100 seed, n = 20 ve n = 1000) */
+    {
+        static Request rq[1000];
+        static int room[1000];
+        int partOk = 1, seed, sizes[2] = { 20, 1000 }, si;
+        for (si = 0; si < 2 && partOk; si++) {
+            int n = sizes[si];
+            for (seed = 1; seed <= 100 && partOk; seed++) {
+                Stats st;
+                int rooms, depth = 0, a, b2, t;
+                algo_gen_requests(rq, n, (unsigned int)seed);
+                rooms = (int)algo_schedule(SCHED_PARTITION, rq, n, room, &st);
+                for (t = 540; t < 1260; t++) {
+                    int cur = 0;
+                    for (a = 0; a < n; a++) if (rq[a].start <= t && t < rq[a].end) cur++;
+                    if (cur > depth) depth = cur;
+                }
+                if (rooms != depth) partOk = 0;
+                for (a = 0; a < n && partOk; a++)
+                    for (b2 = a + 1; b2 < n; b2++)
+                        if (room[a] == room[b2] && rq[a].start < rq[b2].end && rq[b2].start < rq[a].end) {
+                            partOk = 0;
+                            break;
+                        }
+                if (!partOk) printf("     FAIL: n=%d seed=%d rooms=%d depth=%d\n", n, seed, rooms, depth);
+            }
+        }
+        algo_gen_requests(rq, 14, 5u);
+        {
+            Stats st;
+            int r14 = (int)algo_schedule(SCHED_PARTITION, rq, 14, room, &st);
+            printf("[11] Interval Partitioning: seed=5 n=14 -> %d salon; 200 testte salon = en yogun an -> %s\n",
+                   r14, partOk ? "PASS" : "FAIL");
+        }
+        if (!partOk) fail = 1;
+    }
+
     algo_unload();
     printf("\nGenel sonuc: %s\n", fail ? "BASARISIZ" : "TUM KONTROLLER GECTI");
     return fail ? 1 : 0;
