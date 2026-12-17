@@ -532,6 +532,26 @@
 .app .grow-shrink { flex-grow: 1; flex-shrink: 1; }
 .legend-line { width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; }
 
+/* ---------- Tek algoritma / karsilastir ---------- */
+.app .aside .chip,
+.app .aside .chip:hover,
+.app .aside .chip:focus,
+.app .aside .chip:active { height: 26px; margin: 0 5px 5px 0; padding: 0 9px; }
+.app .algo-hint { font-size: 11px; }
+.app .algo-hint.warn { color: #F08C86; }
+
+.info-card { padding: 14px 20px; }
+.info-row { flex-direction: row; }
+.info-left { flex-grow: 1; flex-shrink: 1; padding-right: 24px; }
+.info-dot { width: 10px; height: 10px; border-radius: 5px; margin-right: 10px; }
+.app .info-desc { font-size: 13px; white-space: normal; margin-top: 8px; color: #C9CBD1; }
+.info-right { width: 250px; flex-shrink: 0; border-left-width: 1px; border-left-color: #2A2F3A; padding-left: 20px; }
+.info-item { flex-direction: row; justify-content: space-between; height: 20px; align-items: center; }
+.app .info-key { font-size: 12px; }
+.app .info-val { font-size: 13px; -unity-font-style: bold; }
+
+.legend-bottom { flex-shrink: 0; margin-top: 4px; }
+
 /* ---------- Bosluk siniflari (en sonda kalmali) ---------- */
 .app .mt { margin-top: 18px; }
 .app .mt-s { margin-top: 8px; }
@@ -542,3 +562,6 @@
 /* Arama kartlari daha siki: uc kart ekrana sigsin */
 .app .lane-compact { padding: 10px 20px; margin-bottom: 10px; }
 .app .lane-compact .caption { margin-top: 6px; }
+
+/* Sol menu daha siki: secim etiketleri ve ayarlar ekrana sigsin */
+.app .aside-tight .mt { margin-top: 12px; }

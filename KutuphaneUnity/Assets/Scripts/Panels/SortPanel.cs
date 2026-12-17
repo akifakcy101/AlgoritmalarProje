@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Siralama sekmesi: ayni kitaplarla Merge Sort ve Quick Sort yarisi.
-// Siralamayi C yapar; Unity yalnizca kaydedilen adimlari oynatir.
+// Siralama sekmesi. Tek modda bir algoritma buyuk rafta ve bilgi kartiyla izlenir;
+// karsilastirmada 2-3 algoritma ayni kitaplarla yarisir. Siralamayi C yapar,
+// Unity yalnizca kaydedilen adimlari oynatir.
 public class SortPanel : PanelBase
 {
     static readonly int[] Counts = { 16, 32, 64 };
@@ -19,7 +20,10 @@ public class SortPanel : PanelBase
     bool playing;
     float acc;
 
-    RaceLane merge, quick;
+    AlgoPicker picker;
+    readonly List<RaceLane> lanes = new List<RaceLane>();
+    readonly VisualElement[] laneHosts = new VisualElement[3];
+    VisualElement info;
     Label title, subtitle, hoverInfo, speedText;
     Button pauseBtn;
 
@@ -27,6 +31,16 @@ public class SortPanel : PanelBase
     {
         host.Clear();
         Resources.Load<VisualTreeAsset>("UI/SortPanel").CloneTree(host);
+
+        for (int i = 0; i < 3; i++) laneHosts[i] = host.Q("lane-" + i);
+        info = host.Q("info");
+        title = host.Q<Label>("title");
+        subtitle = host.Q<Label>("subtitle");
+        hoverInfo = host.Q<Label>("hover-info");
+
+        picker = new AlgoPicker(host.Q("seg-mode"), host.Q("algos"), host.Q<Label>("algo-lbl"), host.Q<Label>("algo-hint"),
+            AlgoInfo.Sort, AlgoNative.SORT_MERGE, new[] { AlgoNative.SORT_MERGE, AlgoNative.SORT_QUICK },
+            () => { RebuildLanes(); Prepare(); });
 
         UIx.Segmented(host.Q("seg-count"), new[] { "16", "32", "64" }, countIdx, i => { countIdx = i; Prepare(); });
         UIx.Segmented(host.Q("seg-key"), KeyNames, keyIdx, i => { keyIdx = i; Prepare(); });
@@ -44,20 +58,38 @@ public class SortPanel : PanelBase
         slider.RegisterValueChangedCallback(e => { speed = e.newValue; UpdateSpeedText(); });
         UpdateSpeedText();
 
-        title = host.Q<Label>("title");
-        subtitle = host.Q<Label>("subtitle");
-        hoverInfo = host.Q<Label>("hover-info");
-
-        merge = new RaceLane(host.Q("lane-merge"), "Merge Sort", "böl ve yönet", AlgoNative.SORT_MERGE, OnHover);
-        quick = new RaceLane(host.Q("lane-quick"), "Quick Sort", "median-of-three", AlgoNative.SORT_QUICK, OnHover);
-
+        RebuildLanes();
         Prepare();
     }
 
-    // Ornek kitaplari secer, iki algoritmayi da C'de calistirip adimlarini alir.
+    // Secime gore 1-3 raf kurar ve yukseklikleri ekrana sigacak sekilde ayarlar.
+    void RebuildLanes()
+    {
+        lanes.Clear();
+        var sel = picker.Selected;
+        int count = sel.Count;
+        float shelfH = count == 1 ? 180f : count == 2 ? 118f : 56f;
+
+        for (int i = 0; i < 3; i++)
+        {
+            bool used = i < count;
+            laneHosts[i].style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!used) { laneHosts[i].Clear(); continue; }
+            var d = AlgoInfo.Sort[sel[i]];
+            var lane = new RaceLane(laneHosts[i], d.name + " Sort", d.tag, sel[i], d.writes, OnHover);
+            lane.SetLayout(shelfH, count == 3);
+            lanes.Add(lane);
+        }
+
+        info.style.display = picker.Compare ? DisplayStyle.None : DisplayStyle.Flex;
+        if (!picker.Compare)
+            AlgoInfo.BuildCard(info, AlgoInfo.Sort[sel[0]], AlgoInfo.Palette[sel[0]], " Sort");
+    }
+
+    // Ornek kitaplari secer, secili algoritmalari C'de calistirip adimlarini alir.
     void Prepare()
     {
-        if (!Bootstrap.Ready) return;
+        if (!Bootstrap.Ready || lanes.Count == 0) return;
         playing = false;
         acc = 0f;
         UpdatePauseText();
@@ -76,47 +108,33 @@ public class SortPanel : PanelBase
             if (picked.Add(b)) sample[k++] = b;
         }
 
-        if (inputIdx > 0)
+        AlgoNative.algo_set_logging(0, 0);
+        var sorted = (int[])sample.Clone();
+        AlgoNative.algo_sort(AlgoNative.SORT_MERGE, key, sorted, n, out _);
+        if (inputIdx == 1) sample = (int[])sorted.Clone();
+        else if (inputIdx == 2) { sample = (int[])sorted.Clone(); Array.Reverse(sample); }
+
+        var frac = HeightFractions(sorted, key);
+        foreach (var lane in lanes)
         {
+            var order = (int[])sample.Clone();
+            AlgoNative.algo_set_logging(1, AlgoNative.MAX_STEPS);
+            AlgoNative.algo_sort(lane.Algo, key, order, n, out var st);
+            var steps = AlgoNative.GetSteps();
             AlgoNative.algo_set_logging(0, 0);
-            AlgoNative.algo_sort(AlgoNative.SORT_MERGE, key, sample, n, out _);
-            if (inputIdx == 2) Array.Reverse(sample);
+            if (steps.Length >= AlgoNative.MAX_STEPS)
+                Debug.LogWarning(lane.Name + ": adim tamponu doldu, animasyon eksik olabilir");
+            lane.Setup(sample, steps, st, frac);
         }
 
-        var m = RunSort(AlgoNative.SORT_MERGE, key, sample);
-        var q = RunSort(AlgoNative.SORT_QUICK, key, sample);
-        var heights = HeightsByKey(m.final, key);
-
-        merge.Setup(sample, m.steps, m.stats, heights);
-        quick.Setup(sample, q.steps, q.stats, heights);
-
-        title.text = "Aynı " + n + " kitap, iki algoritma";
+        title.text = picker.Compare ? "Aynı " + n + " kitap, " + lanes.Count + " algoritma" : lanes[0].Name + " · " + n + " kitap";
         subtitle.text = "Anahtar: " + KeyLower[key] + " · " + InputLower[inputIdx] + " girdi · seed " + seed;
         UpdateFooter();
     }
 
-    struct SortResult
-    {
-        public int[] final;
-        public AlgoNative.Step[] steps;
-        public AlgoNative.Stats stats;
-    }
-
-    SortResult RunSort(int algo, int key, int[] sample)
-    {
-        var order = (int[])sample.Clone();
-        AlgoNative.algo_set_logging(1, AlgoNative.MAX_STEPS);
-        AlgoNative.algo_sort(algo, key, order, order.Length, out var st);
-        var steps = AlgoNative.GetSteps();
-        AlgoNative.algo_set_logging(0, 0);
-        if (steps.Length >= AlgoNative.MAX_STEPS)
-            Debug.LogWarning("Adim tamponu doldu, animasyon eksik olabilir");
-        return new SortResult { final = order, steps = steps, stats = st };
-    }
-
-    // Kitap boyu = siralama anahtarindaki sirasi. Ayni anahtarli kitaplar ayni boyda olur,
+    // Kitap boyu (0-1) = siralama anahtarindaki sirasi. Ayni anahtarli kitaplar ayni boyda olur,
     // boylece siralama bitince raf soldan saga yukselen bir merdiven gibi gorunur.
-    Dictionary<int, float> HeightsByKey(int[] sorted, int key)
+    static Dictionary<int, float> HeightFractions(int[] sorted, int key)
     {
         var rank = new Dictionary<int, int>();
         int r = 0;
@@ -125,10 +143,9 @@ public class SortPanel : PanelBase
             if (i > 0 && !SameKey(sorted[i - 1], sorted[i], key)) r++;
             rank[sorted[i]] = r;
         }
-        var h = new Dictionary<int, float>();
-        foreach (var kv in rank)
-            h[kv.Key] = r == 0 ? 80f : 30f + kv.Value * 96f / r;
-        return h;
+        var f = new Dictionary<int, float>();
+        foreach (var kv in rank) f[kv.Key] = r == 0 ? 0.6f : (float)kv.Value / r;
+        return f;
     }
 
     static bool SameKey(int a, int b, int key)
@@ -144,16 +161,25 @@ public class SortPanel : PanelBase
         }
     }
 
+    bool AllDone
+    {
+        get
+        {
+            foreach (var l in lanes) if (!l.Done) return false;
+            return true;
+        }
+    }
+
     void StartRace()
     {
-        if (merge.Done && quick.Done) Prepare();
+        if (AllDone) Prepare();
         playing = true;
         UpdatePauseText();
     }
 
     void TogglePause()
     {
-        if (merge.Done && quick.Done) return;
+        if (AllDone) return;
         playing = !playing;
         UpdatePauseText();
     }
@@ -162,8 +188,7 @@ public class SortPanel : PanelBase
     {
         playing = false;
         UpdatePauseText();
-        merge.StepOnce();
-        quick.StepOnce();
+        foreach (var l in lanes) l.StepOnce();
         AfterSteps();
     }
 
@@ -172,34 +197,29 @@ public class SortPanel : PanelBase
 
     public override void Tick(float dt)
     {
-        if (merge == null) return;
+        if (lanes.Count == 0) return;
         if (playing)
         {
             acc += dt * speed;
             int n = (int)acc;
             acc -= n;
             for (int i = 0; i < n; i++)
-            {
-                merge.StepOnce();
-                quick.StepOnce();
-            }
+                foreach (var l in lanes) l.StepOnce();
             if (n > 0) AfterSteps();
-            if (merge.Done && quick.Done)
+            if (AllDone)
             {
                 playing = false;
                 UpdatePauseText();
             }
         }
         bool snap = speed > 60f;
-        merge.Animate(dt, snap);
-        quick.Animate(dt, snap);
+        foreach (var l in lanes) l.Animate(dt, snap);
     }
 
     void AfterSteps()
     {
-        merge.RefreshTexts();
-        quick.RefreshTexts();
-        if (merge.Done && quick.Done) UpdateFooter();
+        foreach (var l in lanes) l.RefreshTexts();
+        if (AllDone) UpdateFooter();
     }
 
     public override void OnShow() => UpdateFooter();
@@ -207,29 +227,31 @@ public class SortPanel : PanelBase
     void UpdateFooter()
     {
         var ui = MainUI.Instance;
-        if (ui == null || ui.CurrentTab != "sort" || merge == null) return;
+        if (ui == null || ui.CurrentTab != "sort" || lanes.Count == 0) return;
+        var items = new List<(string, string)>();
 
-        if (merge.Done && quick.Done)
+        if (AllDone && lanes.Count == 1)
         {
-            ui.SetFooter(new List<(string, string)>
-            {
-                ("Merge süre", Ms(merge.Stats.ms)),
-                ("Merge karş.", MainUI.Fmt(merge.Stats.comparisons)),
-                ("Merge ek bellek", MainUI.Fmt(merge.Stats.extraBytes) + " B"),
-                ("Quick süre", Ms(quick.Stats.ms)),
-                ("Quick karş.", MainUI.Fmt(quick.Stats.comparisons)),
-                ("Quick derinlik", quick.Stats.maxDepth.ToString())
-            }, "Süreler C tarafında ölçüldü");
+            var l = lanes[0];
+            items.Add(("Süre", Ms(l.Stats.ms)));
+            items.Add(("Karşılaştırma", MainUI.Fmt(l.Stats.comparisons)));
+            items.Add((l.MoveName == "swap" ? "Swap" : "Yazma", MainUI.Fmt(l.Stats.moves)));
+            items.Add(("Ek bellek", MainUI.Fmt(l.Stats.extraBytes) + " B"));
+            items.Add(("Derinlik", l.Stats.maxDepth.ToString()));
+            ui.SetFooter(items, "Süreler C tarafında ölçüldü");
+        }
+        else if (AllDone)
+        {
+            foreach (var l in lanes)
+                items.Add((l.Name, Ms(l.Stats.ms) + " · " + MainUI.Fmt(l.Stats.comparisons) + " karş."));
+            ui.SetFooter(items, "Süreler C tarafında ölçüldü");
         }
         else
         {
-            ui.SetFooter(new List<(string, string)>
-            {
-                ("Kitap", Counts[countIdx].ToString()),
-                ("Anahtar", KeyNames[keyIdx]),
-                ("Merge adım", MainUI.Fmt(merge.Total)),
-                ("Quick adım", MainUI.Fmt(quick.Total))
-            }, "Görsel mod · adım kaydı açık · gerçek süreler Performans sekmesinde");
+            items.Add(("Kitap", Counts[countIdx].ToString()));
+            items.Add(("Anahtar", KeyNames[keyIdx]));
+            foreach (var l in lanes) items.Add((l.Name + " adım", MainUI.Fmt(l.Total)));
+            ui.SetFooter(items, "Görsel mod · adım kaydı açık");
         }
     }
 

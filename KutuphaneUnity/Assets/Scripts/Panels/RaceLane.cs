@@ -14,11 +14,15 @@ public class RaceLane
     };
 
     public readonly int Algo;
+    public readonly string Name;
     public AlgoNative.Stats Stats;
     public int Total => steps.Length;
     public bool Done => idx >= steps.Length;
 
-    readonly VisualElement shelf;
+    readonly VisualElement card, shelf;
+    readonly bool writes;
+    float shelfH = 136f;
+    Dictionary<int, float> frac = new Dictionary<int, float>();
     readonly Label countersLabel, captionLabel, doneChip;
     readonly VisualElement progressFill;
     readonly Action<int> onHover;
@@ -34,9 +38,12 @@ public class RaceLane
     float bookW = 20f, gap = 4f, offset;
     string caption = "";
 
-    public RaceLane(VisualElement card, string title, string tag, int algo, Action<int> onHover)
+    public RaceLane(VisualElement card, string title, string tag, int algo, bool writes, Action<int> onHover)
     {
         Algo = algo;
+        Name = title;
+        this.card = card;
+        this.writes = writes;
         this.onHover = onHover;
         card.Clear();
 
@@ -64,9 +71,22 @@ public class RaceLane
         card.Add(captionLabel);
     }
 
-    // Yeni bir yaris: baslangic sirasi, C'nin adimlari, olcumler ve kitap boylari.
-    public void Setup(int[] initial, AlgoNative.Step[] newSteps, AlgoNative.Stats stats, Dictionary<int, float> heights)
+    // Raf yuksekligi ve siki gorunum (3 raf ayni anda gosterilirken).
+    public void SetLayout(float height, bool compact)
     {
+        shelfH = height;
+        shelf.style.height = height;
+        card.EnableInClassList("lane-compact", compact);
+        foreach (var kv in views)
+            if (frac.TryGetValue(kv.Key, out float f)) kv.Value.style.height = BookHeight(f);
+    }
+
+    float BookHeight(float f) => 10f + f * (shelfH - 16f);
+
+    // Yeni bir yaris: baslangic sirasi, C'nin adimlari, olcumler ve kitap boylari (0-1 arasi oran).
+    public void Setup(int[] initial, AlgoNative.Step[] newSteps, AlgoNative.Stats stats, Dictionary<int, float> heightFrac)
+    {
+        frac = heightFrac;
         shelf.Clear();
         views.Clear();
         curX.Clear();
@@ -84,7 +104,7 @@ public class RaceLane
         foreach (int b in slot)
         {
             var v = UIx.Box("book");
-            v.style.height = heights[b];
+            v.style.height = BookHeight(frac[b]);
             v.style.backgroundColor = Palette[Mathf.Abs(Bootstrap.Books[b].shelf) % Palette.Length];
             int book = b;
             v.RegisterCallback<PointerEnterEvent>(_ => onHover(book));
@@ -164,7 +184,9 @@ public class RaceLane
         }
     }
 
-    string MoveName => Algo == AlgoNative.SORT_MERGE ? "yazma" : "swap";
+    public string MoveName => writes ? "yazma" : "swap";
+    public int Comparisons => cmp;
+    public int Moves => mov;
 
     int Pos(int book)
     {

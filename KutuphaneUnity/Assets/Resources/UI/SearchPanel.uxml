@@ -1,34 +1,37 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <!-- Sol: kontroller -->
-    <ui:VisualElement class="aside">
-        <ui:Label text="ARANAN ISBN" class="lbl" />
+    <ui:VisualElement class="aside aside-tight">
+        <ui:Label text="GÖRÜNÜM" class="lbl" />
+        <ui:VisualElement name="seg-mode" class="seg" />
+        <ui:VisualElement class="row space-between mt">
+            <ui:Label name="algo-lbl" text="ALGORİTMA" class="lbl" />
+            <ui:Label name="algo-hint" class="small muted algo-hint" />
+        </ui:VisualElement>
+        <ui:VisualElement name="algos" class="chips" />
+
+        <ui:Label text="ARANAN ISBN" class="lbl mt" />
         <ui:TextField name="isbn" class="field" />
         <ui:Label text="HEDEF" class="lbl mt" />
         <ui:VisualElement name="seg-target" class="seg" />
 
-        <ui:Button name="btn-start" text="Üçünü birlikte başlat" class="btn btn-pri mt" />
+        <ui:Button name="btn-start" text="Başlat" class="btn btn-pri mt" />
         <ui:VisualElement class="row mt-s">
             <ui:Button name="btn-pause" text="Devam" class="btn grow" />
             <ui:Button name="btn-step" text="Tek adım" class="btn grow ml" />
         </ui:VisualElement>
-        <ui:Button name="btn-random" text="Rastgele ISBN seç" class="btn mt-s" />
-        <ui:Button name="btn-catalog" text="Tüm katalogda ara (50.000)" class="btn mt-s" />
+        <ui:VisualElement class="row mt-s">
+            <ui:Button name="btn-random" text="Rastgele ISBN" class="btn grow" />
+            <ui:Button name="btn-catalog" text="Katalogda ara" class="btn grow ml" />
+        </ui:VisualElement>
 
         <ui:VisualElement class="row space-between mt">
             <ui:Label text="HIZ" class="lbl" />
             <ui:Label name="speed-text" class="small" />
         </ui:VisualElement>
         <ui:Slider name="speed" low-value="1" high-value="20" value="2" class="slider" />
-
-        <ui:VisualElement class="spacer" />
-        <ui:VisualElement name="result-card" class="result-card">
-            <ui:Label name="result-head" text="KATALOG ARAMASI" class="lbl" />
-            <ui:Label name="result-title" class="result-title" />
-            <ui:Label name="result-meta" class="muted small" />
-        </ui:VisualElement>
     </ui:VisualElement>
 
-    <!-- Sag: uc arama rafi -->
+    <!-- Sag: raflar ve bilgi karti -->
     <ui:VisualElement class="main">
         <ui:VisualElement class="row panel-head">
             <ui:Label name="title" class="h1" />
@@ -36,8 +39,9 @@
             <ui:VisualElement class="spacer" />
             <ui:Label name="hover-info" text="Bir kitabın üzerine gel" class="muted small" />
         </ui:VisualElement>
-        <ui:VisualElement name="lane-linear" class="card lane lane-compact" />
-        <ui:VisualElement name="lane-binary" class="card lane lane-compact" />
-        <ui:VisualElement name="lane-interp" class="card lane lane-compact" />
+        <ui:VisualElement name="lane-0" class="card lane" />
+        <ui:VisualElement name="lane-1" class="card lane" />
+        <ui:VisualElement name="lane-2" class="card lane" />
+        <ui:VisualElement name="info" class="card info-card" />
     </ui:VisualElement>
 </ui:UXML>

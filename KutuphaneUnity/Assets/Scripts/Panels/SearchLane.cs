@@ -14,12 +14,14 @@ public class SearchLane
     };
 
     public readonly int Algo;
+    public readonly string Name;
     public AlgoNative.Stats Stats;
     public int Result { get; private set; } = -1;
     public int Probes { get; private set; }
     public bool Done => idx >= steps.Length;
 
-    readonly VisualElement shelf;
+    readonly VisualElement card, shelf;
+    float shelfH = 70f;
     readonly Label probesLabel, chip, captionLabel;
     readonly Action<int> onHover;
     readonly List<VisualElement> books = new List<VisualElement>();
@@ -31,6 +33,8 @@ public class SearchLane
     public SearchLane(VisualElement card, string title, string tag, int algo, Action<int> onHover)
     {
         Algo = algo;
+        Name = title;
+        this.card = card;
         this.onHover = onHover;
         card.Clear();
 
@@ -53,6 +57,17 @@ public class SearchLane
         card.Add(captionLabel);
     }
 
+    // Raf yuksekligi ve siki gorunum (3 raf ayni anda gosterilirken).
+    public void SetLayout(float height, bool compact)
+    {
+        shelfH = height;
+        shelf.style.height = height;
+        card.EnableInClassList("lane-compact", compact);
+        for (int i = 0; i < books.Count; i++) books[i].style.height = BookHeight(i, books.Count);
+    }
+
+    float BookHeight(int i, int n) => 12f + i * (shelfH - 20f) / Mathf.Max(1, n - 1);
+
     public void Setup(int[] order, AlgoNative.Step[] newSteps, int result, AlgoNative.Stats stats)
     {
         shelf.Clear();
@@ -61,7 +76,7 @@ public class SearchLane
         for (int i = 0; i < n; i++)
         {
             var v = UIx.Box("sbook");
-            v.style.height = 16f + i * 46f / Mathf.Max(1, n - 1);
+            v.style.height = BookHeight(i, n);
             v.style.backgroundColor = Palette[Mathf.Abs(Bootstrap.Books[order[i]].shelf) % Palette.Length];
             int book = order[i];
             v.RegisterCallback<PointerEnterEvent>(_ => onHover(book));
@@ -112,6 +127,12 @@ public class SearchLane
             current = s.a;
             caption = Algo == AlgoNative.SEARCH_LINEAR
                 ? "Baştan sırayla bakıyor: " + (current + 1) + ". kitap kontrol ediliyor"
+                : Algo == AlgoNative.SEARCH_JUMP && hi < books.Count - 1
+                ? "Blok içinde tek tek bakıyor: " + (current + 1) + ". kitap"
+                : Algo == AlgoNative.SEARCH_JUMP
+                ? "Blok sonuna atladı: " + (current + 1) + ". kitap"
+                : Algo == AlgoNative.SEARCH_EXP && hi == books.Count - 1
+                ? "Aralığı ikiye katlıyor: " + (current + 1) + ". kitaba bakılıyor"
                 : "Aralık " + (lo + 1) + "–" + (hi + 1) + ", " + (current + 1) + ". kitaba bakılıyor";
         }
 

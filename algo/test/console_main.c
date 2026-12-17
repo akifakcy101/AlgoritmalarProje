@@ -78,7 +78,7 @@ int main(int argc, char **argv) {
     }
     printf("    PASS\n");
 
-    /* 4. Arama: rastgele 1000 ISBN icin 3 algoritma ayni sonucu verir */
+    /* 4. Arama: rastgele 1000 ISBN icin 5 algoritma ayni sonucu verir */
     {
         int *isbnOrder = (int *)malloc((size_t)nBooks * sizeof(int));
         int searchOk = 1;
@@ -87,7 +87,8 @@ int main(int argc, char **argv) {
 
         for (i = 0; i < 1000; i++) {
             long long key;
-            int rLin, rBin, rInt;
+            int r[SEARCH_COUNT];
+            int a;
             Stats st;
 
             s ^= s << 13; s ^= s >> 17; s ^= s << 5;
@@ -100,43 +101,47 @@ int main(int argc, char **argv) {
                 key = 9780000000000LL + (long long)(s % 1000000000u) + 1LL;
             }
 
-            rLin = algo_search(SEARCH_LINEAR, key, nBooks, &st);
-            rBin = algo_search(SEARCH_BINARY, key, nBooks, &st);
-            rInt = algo_search(SEARCH_INTERP, key, nBooks, &st);
-            if (rLin != rBin || rBin != rInt) {
-                printf("    FAIL: i=%d key=%lld lin=%d bin=%d interp=%d\n",
-                       i, key, rLin, rBin, rInt);
-                searchOk = 0;
-                break;
+            for (a = 0; a < SEARCH_COUNT; a++) r[a] = algo_search(a, key, nBooks, &st);
+            for (a = 1; a < SEARCH_COUNT; a++) {
+                if (r[a] != r[0]) {
+                    printf("    FAIL: i=%d key=%lld algo0=%d algo%d=%d\n", i, key, r[0], a, r[a]);
+                    searchOk = 0;
+                }
             }
+            if (!searchOk) break;
         }
         free(isbnOrder);
-        printf("[4] Arama (1000 ISBN, 3 algoritma): %s\n", searchOk ? "PASS" : "FAIL");
+        printf("[4] Arama (1000 ISBN, 5 algoritma): %s\n", searchOk ? "PASS" : "FAIL");
         if (!searchOk) fail = 1;
     }
 
-    /* 5. Siralama: 4 anahtar x 2 algoritma */
+    /* 5. Siralama: 4 anahtar x 7 algoritma (O(n^2) olanlar 5000 kitapta) */
     {
         int *order = (int *)malloc((size_t)nBooks * sizeof(int));
         int sortOk = 1;
         int keys[4] = { KEY_TITLE, KEY_AUTHOR, KEY_YEAR, KEY_ISBN };
         const char *kNames[4] = { "TITLE", "AUTHOR", "YEAR", "ISBN" };
-        int algos[2] = { SORT_MERGE, SORT_QUICK };
-        const char *aNames[2] = { "MERGE", "QUICK" };
+        int algos[SORT_COUNT] = { SORT_MERGE, SORT_QUICK, SORT_BUBBLE, SORT_SELECTION,
+                                  SORT_INSERTION, SORT_SHELL, SORT_HEAP };
+        const char *aNames[SORT_COUNT] = { "MERGE", "QUICK", "BUBBLE", "SELECT",
+                                           "INSERT", "SHELL", "HEAP" };
         int ki, ai;
 
-        printf("[5] Siralama (50000 kitap):\n");
+        printf("[5] Siralama (n log n: 50000 kitap, n^2: 5000 kitap):\n");
         for (ki = 0; ki < 4; ki++) {
-            for (ai = 0; ai < 2; ai++) {
+            for (ai = 0; ai < SORT_COUNT; ai++) {
                 Stats st;
-                for (i = 0; i < nBooks; i++) order[i] = i;
-                if (algo_sort(algos[ai], keys[ki], order, nBooks, &st) != 0 ||
-                    !check_sorted(order, nBooks, keys[ki])) {
+                int quad = algos[ai] == SORT_BUBBLE || algos[ai] == SORT_SELECTION ||
+                           algos[ai] == SORT_INSERTION;
+                int n = quad ? 5000 : nBooks;
+                for (i = 0; i < n; i++) order[i] = i;
+                if (algo_sort(algos[ai], keys[ki], order, n, &st) != 0 ||
+                    !check_sorted(order, n, keys[ki])) {
                     printf("    FAIL: %s - %s sirali degil!\n", kNames[ki], aNames[ai]);
                     sortOk = 0;
                 } else {
-                    printf("    %-6s %-5s -> %.3f ms, cmp=%lld, moves=%lld, bytes=%lld, depth=%d\n",
-                           kNames[ki], aNames[ai], st.ms, st.comparisons,
+                    printf("    %-6s %-6s n=%-5d -> %.3f ms, cmp=%lld, moves=%lld, bytes=%lld, depth=%d\n",
+                           kNames[ki], aNames[ai], n, st.ms, st.comparisons,
                            st.moves, st.extraBytes, st.maxDepth);
                 }
                 if (algos[ai] == SORT_QUICK && st.maxDepth > 32) {

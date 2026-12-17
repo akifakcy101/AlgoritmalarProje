@@ -18,9 +18,16 @@ public static class AlgoNative
     public const int SEARCH_LINEAR = 0;
     public const int SEARCH_BINARY = 1;
     public const int SEARCH_INTERP = 2;
+    public const int SEARCH_JUMP   = 3;
+    public const int SEARCH_EXP    = 4;
 
-    public const int SORT_MERGE = 0;
-    public const int SORT_QUICK = 1;
+    public const int SORT_MERGE     = 0;
+    public const int SORT_QUICK     = 1;
+    public const int SORT_BUBBLE    = 2;
+    public const int SORT_SELECTION = 3;
+    public const int SORT_INSERTION = 4;
+    public const int SORT_SHELL     = 5;
+    public const int SORT_HEAP      = 6;
 
     public const int KEY_TITLE  = 0;
     public const int KEY_AUTHOR = 1;

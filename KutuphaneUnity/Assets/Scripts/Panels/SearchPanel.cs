@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Arama sekmesi: ISBN'e gore sirali 64 kitapta Linear, Binary ve Interpolation Search
-// ayni ISBN'i birlikte arar. Ayrica 50.000 kitaplik katalogun tamaminda gercek arama yapilir.
+// Arama sekmesi. ISBN'e gore sirali 64 kitaplik rafta tek bir algoritma ya da
+// 2-3 algoritma ayni ISBN'i birlikte arar. "Katalogda ara" secili algoritmalarla
+// 50.000 kitaplik katalogun tamaminda gercek arama yapar.
 public class SearchPanel : PanelBase
 {
     const int ShelfSize = 64;
@@ -18,11 +19,14 @@ public class SearchPanel : PanelBase
     bool playing;
     float acc;
     bool showingCatalog;
-    (int probes, double ms)[] catalogResults;
+    readonly List<(string name, int probes, double ms)> catalogResults = new List<(string, int, double)>();
 
-    SearchLane[] lanes;
+    AlgoPicker picker;
+    readonly List<SearchLane> lanes = new List<SearchLane>();
+    readonly VisualElement[] laneHosts = new VisualElement[3];
+    VisualElement info;
     TextField isbnField;
-    Label title, subtitle, hoverInfo, speedText, resultHead, resultTitle, resultMeta;
+    Label title, subtitle, hoverInfo, speedText;
     Button pauseBtn;
 
     public override void Build(VisualElement host)
@@ -30,7 +34,25 @@ public class SearchPanel : PanelBase
         host.Clear();
         Resources.Load<VisualTreeAsset>("UI/SearchPanel").CloneTree(host);
 
+        for (int i = 0; i < 3; i++) laneHosts[i] = host.Q("lane-" + i);
+        info = host.Q("info");
         isbnField = host.Q<TextField>("isbn");
+        title = host.Q<Label>("title");
+        subtitle = host.Q<Label>("subtitle");
+        hoverInfo = host.Q<Label>("hover-info");
+
+        order = new int[ShelfSize];
+        AlgoNative.algo_get_isbn_order(order, ShelfSize);
+        keys = new long[ShelfSize];
+        for (int i = 0; i < ShelfSize; i++) keys[i] = Bootstrap.Books[order[i]].isbn;
+        fullOrder = new int[Bootstrap.Books.Length];
+        AlgoNative.algo_get_isbn_order(fullOrder, fullOrder.Length);
+
+        picker = new AlgoPicker(host.Q("seg-mode"), host.Q("algos"), host.Q<Label>("algo-lbl"), host.Q<Label>("algo-hint"),
+            AlgoInfo.Search, AlgoNative.SEARCH_BINARY,
+            new[] { AlgoNative.SEARCH_LINEAR, AlgoNative.SEARCH_BINARY, AlgoNative.SEARCH_INTERP },
+            () => { RebuildLanes(); Prepare(); });
+
         UIx.Segmented(host.Q("seg-target"), new[] { "Rafta olan", "Rafta olmayan" }, 0,
             i => { targetOnShelf = i == 0; PickRandom(); Prepare(); });
 
@@ -47,33 +69,33 @@ public class SearchPanel : PanelBase
         slider.RegisterValueChangedCallback(e => { speed = e.newValue; UpdateSpeedText(); });
         UpdateSpeedText();
 
-        title = host.Q<Label>("title");
-        subtitle = host.Q<Label>("subtitle");
-        hoverInfo = host.Q<Label>("hover-info");
-        resultHead = host.Q<Label>("result-head");
-        resultTitle = host.Q<Label>("result-title");
-        resultMeta = host.Q<Label>("result-meta");
-
-        lanes = new[]
-        {
-            new SearchLane(host.Q("lane-linear"), "Linear Search", "kaba kuvvet", AlgoNative.SEARCH_LINEAR, OnHover),
-            new SearchLane(host.Q("lane-binary"), "Binary Search", "böl ve yönet", AlgoNative.SEARCH_BINARY, OnHover),
-            new SearchLane(host.Q("lane-interp"), "Interpolation Search", "değerden tahmin", AlgoNative.SEARCH_INTERP, OnHover)
-        };
-
-        order = new int[ShelfSize];
-        AlgoNative.algo_get_isbn_order(order, ShelfSize);
-        keys = new long[ShelfSize];
-        for (int i = 0; i < ShelfSize; i++) keys[i] = Bootstrap.Books[order[i]].isbn;
-
-        fullOrder = new int[Bootstrap.Books.Length];
-        AlgoNative.algo_get_isbn_order(fullOrder, fullOrder.Length);
-
-        resultTitle.text = "Henüz arama yapılmadı";
-        resultMeta.text = "\"Tüm katalogda ara\" ile seçili ISBN 50.000 kitapta aranır.";
-
         PickRandom();
+        RebuildLanes();
         Prepare();
+    }
+
+    // Secime gore 1-3 raf kurar ve yukseklikleri ekrana sigacak sekilde ayarlar.
+    void RebuildLanes()
+    {
+        lanes.Clear();
+        var sel = picker.Selected;
+        int count = sel.Count;
+        float shelfH = count == 1 ? 170f : count == 2 ? 120f : 70f;
+
+        for (int i = 0; i < 3; i++)
+        {
+            bool used = i < count;
+            laneHosts[i].style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!used) { laneHosts[i].Clear(); continue; }
+            var d = AlgoInfo.Search[sel[i]];
+            var lane = new SearchLane(laneHosts[i], d.name + " Search", d.tag, sel[i], OnHover);
+            lane.SetLayout(shelfH, count == 3);
+            lanes.Add(lane);
+        }
+
+        info.style.display = picker.Compare ? DisplayStyle.None : DisplayStyle.Flex;
+        if (!picker.Compare)
+            AlgoInfo.BuildCard(info, AlgoInfo.Search[sel[0]], AlgoInfo.Palette[sel[0]], " Search");
     }
 
     // Rafta olan ya da olmayan rastgele bir ISBN secer ve kutuya yazar.
@@ -100,10 +122,10 @@ public class SearchPanel : PanelBase
         isbnField.SetValueWithoutNotify(FormatIsbn(key));
     }
 
-    // Uc algoritmayi C'de calistirip adimlarini alir.
+    // Secili algoritmalari C'de calistirip adimlarini alir.
     void Prepare()
     {
-        if (!Bootstrap.Ready) return;
+        if (!Bootstrap.Ready || lanes.Count == 0) return;
         playing = false;
         acc = 0f;
         showingCatalog = false;
@@ -118,21 +140,28 @@ public class SearchPanel : PanelBase
             var steps = AlgoNative.GetSteps();
             AlgoNative.algo_set_logging(0, 0);
             lane.Setup(order, steps, r, st);
-            if (lane.Algo == AlgoNative.SEARCH_LINEAR) pos = r;
+            if (r >= 0) pos = r;
         }
 
-        title.text = ShelfSize + " kitap, ISBN'e göre sıralı";
-        subtitle.text = pos >= 0 ? "aranan: " + (pos + 1) + ". kitap" : "aranan ISBN rafta yok";
+        title.text = picker.Compare ? ShelfSize + " kitap, " + lanes.Count + " algoritma" : lanes[0].Name + " · " + ShelfSize + " kitap";
+        subtitle.text = pos >= 0 ? "ISBN'e göre sıralı · aranan: " + (pos + 1) + ". kitap" : "ISBN'e göre sıralı · aranan ISBN rafta yok";
         UpdateFooter();
+    }
+
+    bool AllDone
+    {
+        get
+        {
+            foreach (var l in lanes) if (!l.Done) return false;
+            return true;
+        }
     }
 
     void StartRace()
     {
         long before = key;
         ReadField();
-        bool allDone = true;
-        foreach (var l in lanes) allDone &= l.Done;
-        if (allDone || before != key) Prepare();
+        if (AllDone || before != key) Prepare();
         playing = true;
         UpdatePauseText();
     }
@@ -156,17 +185,14 @@ public class SearchPanel : PanelBase
 
     public override void Tick(float dt)
     {
-        if (lanes == null || !playing) return;
+        if (lanes.Count == 0 || !playing) return;
         acc += dt * speed;
         int n = (int)acc;
         acc -= n;
         for (int i = 0; i < n; i++)
             foreach (var l in lanes) l.StepOnce();
         if (n > 0) AfterSteps();
-
-        bool allDone = true;
-        foreach (var l in lanes) allDone &= l.Done;
-        if (allDone)
+        if (AllDone)
         {
             playing = false;
             UpdatePauseText();
@@ -179,7 +205,7 @@ public class SearchPanel : PanelBase
         UpdateFooter();
     }
 
-    // Ayni ISBN'i 50.000 kitaplik katalogun tamaminda, adim kaydi kapali olarak arar.
+    // Ayni ISBN'i secili algoritmalarla 50.000 kitaplik katalogun tamaminda arar (adim kaydi kapali).
     void CatalogSearch()
     {
         if (!Bootstrap.Ready) return;
@@ -187,29 +213,24 @@ public class SearchPanel : PanelBase
         AlgoNative.algo_set_logging(0, 0);
 
         int n = Bootstrap.Books.Length;
-        catalogResults = new (int, double)[3];
+        catalogResults.Clear();
         int pos = -1;
-        for (int a = 0; a < 3; a++)
+        foreach (int a in picker.Selected)
         {
             int r = AlgoNative.algo_search(a, key, n, out var st);
-            catalogResults[a] = ((int)st.comparisons, st.ms);
-            if (a == AlgoNative.SEARCH_LINEAR) pos = r;
+            catalogResults.Add((AlgoInfo.Search[a].name, (int)st.comparisons, st.ms));
+            if (r >= 0) pos = r;
         }
 
-        resultHead.text = "KATALOG ARAMASI · " + MainUI.Fmt(n) + " KİTAP";
         if (pos >= 0)
         {
             var b = Bootstrap.Books[fullOrder[pos]];
-            resultTitle.text = b.title;
-            resultMeta.text = b.author + " · " + b.year + " · Raf " + b.shelf
-                              + "\nKatalogdaki sırası: " + MainUI.Fmt(pos + 1) + " / " + MainUI.Fmt(n);
+            subtitle.text = "Katalogda bulundu: " + b.title + " · " + b.author + " · sıra " + MainUI.Fmt(pos + 1) + " / " + MainUI.Fmt(n);
         }
         else
         {
-            resultTitle.text = "Bulunamadı";
-            resultMeta.text = FormatIsbn(key) + " katalogda yok";
+            subtitle.text = "Katalogda yok: " + FormatIsbn(key);
         }
-
         showingCatalog = true;
         UpdateFooter();
     }
@@ -219,41 +240,34 @@ public class SearchPanel : PanelBase
     void UpdateFooter()
     {
         var ui = MainUI.Instance;
-        if (ui == null || ui.CurrentTab != "search" || lanes == null) return;
+        if (ui == null || ui.CurrentTab != "search" || lanes.Count == 0) return;
+        var items = new List<(string, string)>();
 
-        if (showingCatalog && catalogResults != null)
+        if (showingCatalog)
         {
-            string[] names = { "Linear", "Binary", "Interpolation" };
-            var items = new List<(string, string)> { ("Katalog", MainUI.Fmt(Bootstrap.Books.Length)) };
-            for (int a = 0; a < 3; a++)
-                items.Add((names[a], MainUI.Fmt(catalogResults[a].probes) + " bakış · " + Ms(catalogResults[a].ms)));
+            items.Add(("Katalog", MainUI.Fmt(Bootstrap.Books.Length)));
+            foreach (var r in catalogResults)
+                items.Add((r.name, MainUI.Fmt(r.probes) + " bakış · " + FmtTime(r.ms)));
             ui.SetFooter(items, "Süreler C tarafında ölçüldü");
             return;
         }
 
-        bool allDone = true;
-        foreach (var l in lanes) allDone &= l.Done;
-        if (allDone && lanes[0].Probes > 0)
+        if (AllDone && lanes[0].Probes > 0)
         {
-            ui.SetFooter(new List<(string, string)>
-            {
-                ("Linear bakış", lanes[0].Probes.ToString()),
-                ("Binary bakış", lanes[1].Probes.ToString()),
-                ("Interpolation bakış", lanes[2].Probes.ToString()),
-                ("Konum", lanes[0].Result >= 0 ? (lanes[0].Result + 1) + " / " + ShelfSize : "yok")
-            }, "Raf ISBN'e göre sıralı " + ShelfSize + " kitaplık örnek · katalog araması 50.000 kayıtta");
+            foreach (var l in lanes) items.Add((l.Name, l.Probes + " bakış"));
+            items.Add(("Konum", lanes[0].Result >= 0 ? (lanes[0].Result + 1) + " / " + ShelfSize : "yok"));
+            ui.SetFooter(items, "Raf ISBN'e göre sıralı " + ShelfSize + " kitaplık örnek");
         }
         else
         {
-            ui.SetFooter(new List<(string, string)>
-            {
-                ("Raf", ShelfSize + " kitap"),
-                ("Aranan", FormatIsbn(key))
-            }, "Görsel mod · adım kaydı açık");
+            items.Add(("Raf", ShelfSize + " kitap"));
+            items.Add(("Aranan", FormatIsbn(key)));
+            ui.SetFooter(items, "Görsel mod · adım kaydı açık");
         }
     }
 
-    static string Ms(double ms) => ms.ToString("0.0000", MainUI.TR) + " ms";
+    // 1 ms altindaki sureler mikrosaniye olarak.
+    static string FmtTime(double ms) => ms >= 1 ? ms.ToString("0.00", MainUI.TR) + " ms" : (ms * 1000).ToString("0.0", MainUI.TR) + " µs";
 
     static string FormatIsbn(long k)
     {

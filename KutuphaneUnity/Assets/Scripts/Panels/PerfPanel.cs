@@ -23,15 +23,15 @@ public class PerfPanel : PanelBase
     static readonly TaskDef[] Tasks =
     {
         new TaskDef { name = "Arama", csv = "search",
-            algos = new[] { "Linear", "Binary", "Interpolation" }, algoCsv = new[] { "linear", "binary", "interp" },
+            algos = Names(AlgoInfo.Search), algoCsv = new[] { "linear", "binary", "interp", "jump", "exp" },
             inputs = new[] { "Düzgün", "Çarpık" }, inputCsv = new[] { "uniform", "skewed" },
             inputVals = new[] { AlgoNative.INPUT_RANDOM, AlgoNative.INPUT_SKEWED }, sizes = StdSizes,
             note = "Süre ve karşılaştırma sorgu başına ortalama · 1.000 sorgu, yarısı dizide yok" },
         new TaskDef { name = "Sıralama", csv = "sort",
-            algos = new[] { "Merge", "Quick" }, algoCsv = new[] { "merge", "quick" },
+            algos = Names(AlgoInfo.Sort), algoCsv = new[] { "merge", "quick", "bubble", "selection", "insertion", "shell", "heap" },
             inputs = new[] { "Rastgele", "Sıralı", "Ters", "Tekrarlı" }, inputCsv = new[] { "random", "sorted", "reversed", "duplicates" },
             inputVals = new[] { AlgoNative.INPUT_RANDOM, AlgoNative.INPUT_SORTED, AlgoNative.INPUT_REVERSED, AlgoNative.INPUT_DUPLICATES }, sizes = StdSizes,
-            note = "n adet tam sayı anahtar · tekrarlı girdide değerler 0–76 arası (yıl gibi)" },
+            note = "n adet tam sayı anahtar · Bubble, Selection ve Insertion 50.000'de tek ölçümde 1–8 sn sürer, bu boyut varsayılan kapalı" },
         new TaskDef { name = "Öneri", csv = "suggest",
             algos = new[] { "İki satır", "Budamalı", "Tam tablo" }, algoCsv = new[] { "tworow", "pruned", "full" },
             inputs = new string[0], inputCsv = new[] { "none" }, inputVals = new[] { 0 }, sizes = StdSizes,
@@ -41,12 +41,14 @@ public class PerfPanel : PanelBase
             inputs = new string[0], inputCsv = new[] { "none" }, inputVals = new[] { 0 }, sizes = new[] { 10, 15, 20, 1000, 50000 },
             note = "Kaba kuvvet en fazla 20 talepte çalışır · büyük n'de yalnızca Greedy ve DP" }
     };
-    static readonly Color[] AlgoColors =
+    static readonly Color[] AlgoColors = AlgoInfo.Palette;
+
+    static string[] Names(AlgoInfo.Def[] defs)
     {
-        new Color(0.431f, 0.627f, 1f),      // #6EA0FF
-        new Color(0.941f, 0.698f, 0.290f),  // #F0B24A
-        new Color(0.361f, 0.788f, 0.561f)   // #5CC98F
-    };
+        var n = new string[defs.Length];
+        for (int i = 0; i < defs.Length; i++) n[i] = defs[i].name;
+        return n;
+    }
     static readonly int[] Repeats = { 1, 3, 5 };
     static readonly string[] MetricNames = { "Süre", "Karşılaştırma", "Ek bellek" };
 
@@ -59,7 +61,7 @@ public class PerfPanel : PanelBase
 
     int taskIdx = 1, inputIdx, repeatIdx = 2, metricIdx;
     bool logScale;
-    readonly bool[] algoOn = { true, true, true };
+    readonly bool[] algoOn = { true, true, true, true, true, true, true };
     readonly bool[] sizeOn = { true, true, true, true, true };
 
     // son calistirmanin ayarlari (tablo ve CSV bunlara gore)
@@ -74,7 +76,7 @@ public class PerfPanel : PanelBase
     int jobsDone, jobsTotal, shownDone = -1;
     string lastFile = "—";
 
-    VisualElement root, algosBox, sizesBox, segInput, tableBox, legendBox, progressBar, progressFill;
+    VisualElement root, aside, algosBox, sizesBox, segInput, tableBox, legendBox, progressBar, progressFill;
     Label inputLbl, headline, subline;
     Button runBtn;
     LineChart chart;
@@ -84,6 +86,7 @@ public class PerfPanel : PanelBase
         host.Clear();
         Resources.Load<VisualTreeAsset>("UI/PerfPanel").CloneTree(host);
         root = host;
+        aside = host.Q(className: "aside");
 
         algosBox = host.Q("algos");
         sizesBox = host.Q("sizes");
@@ -115,9 +118,11 @@ public class PerfPanel : PanelBase
 
     void OnTaskChanged()
     {
+        if (Running) return;
         inputIdx = 0;
-        for (int i = 0; i < 3; i++) algoOn[i] = true;
-        for (int i = 0; i < 5; i++) sizeOn[i] = true;
+        for (int i = 0; i < algoOn.Length; i++) algoOn[i] = true;
+        for (int i = 0; i < sizeOn.Length; i++) sizeOn[i] = true;
+        if (Def.csv == "sort") sizeOn[4] = false;   // O(n^2) algoritmalar 50.000'de cok uzun surer
 
         bool hasInput = Def.inputs.Length > 0;
         inputLbl.style.display = hasInput ? DisplayStyle.Flex : DisplayStyle.None;
@@ -186,13 +191,14 @@ public class PerfPanel : PanelBase
 
         MainUI.Instance.SetBusy(true);
         Bootstrap.BackgroundWork = true;
-        runBtn.SetEnabled(false);
+        aside.SetEnabled(false);          // deney surerken ayarlar degistirilemesin
         runBtn.text = "Çalışıyor...";
         AlgoNative.algo_set_logging(0, 0);
 
         int task = runTaskIdx, input = runInput, reps = runRepeats;
         var algos = runAlgos.ToArray();
         var sizes = runSizes.ToArray();
+        var grid = cells;                 // is, sonuclari kendi tablosuna yazar
         worker = Task.Run(() =>
         {
             // Kucuk boyutlar once: tablo yukaridan asagi dolar.
@@ -200,7 +206,7 @@ public class PerfPanel : PanelBase
                 for (int a = 0; a < algos.Length; a++)
                 {
                     int rc = AlgoNative.algo_benchmark(task, algos[a], sizes[s], input, reps, out var st);
-                    lock (sync) cells[a, s] = new Cell { done = true, rc = rc, st = st };
+                    lock (sync) grid[a, s] = new Cell { done = true, rc = rc, st = st };
                     Interlocked.Increment(ref jobsDone);
                 }
         });
@@ -222,7 +228,7 @@ public class PerfPanel : PanelBase
             worker = null;
             Bootstrap.BackgroundWork = false;
             MainUI.Instance.SetBusy(false);
-            runBtn.SetEnabled(true);
+            aside.SetEnabled(true);
             runBtn.text = "Çalıştır";
             RefreshResults();
         }
@@ -321,13 +327,9 @@ public class PerfPanel : PanelBase
             return;
         }
 
-        float w = 88f / (runAlgos.Count * 2);
+        float w = 88f / runAlgos.Count;
         var head = new List<string> { "n" };
-        foreach (int a in runAlgos)
-        {
-            head.Add(runTask.algos[a] + " süre");
-            head.Add(runTask.algos[a] + " karş.");
-        }
+        foreach (int a in runAlgos) head.Add(runTask.algos[a]);
         tableBox.Add(TableRow(head.ToArray(), w, true, false));
 
         for (int s = 0; s < runSizes.Count; s++)
@@ -336,13 +338,11 @@ public class PerfPanel : PanelBase
             for (int a = 0; a < runAlgos.Count; a++)
             {
                 var c = snap[a, s];
-                if (!c.done) { row.Add(Running ? "…" : "—"); row.Add(Running ? "…" : "—"); }
-                else if (c.rc != 0) { row.Add("—"); row.Add("—"); }
-                else
-                {
-                    row.Add(FmtTime(c.st.ms));
-                    row.Add(MainUI.Fmt(c.st.comparisons));
-                }
+                if (!c.done) row.Add(Running ? "…" : "—");
+                else if (c.rc != 0) row.Add("—");
+                else if (metricIdx == 0) row.Add(FmtTime(c.st.ms));
+                else if (metricIdx == 1) row.Add(MainUI.Fmt(c.st.comparisons));
+                else row.Add(MainUI.Fmt(c.st.extraBytes) + " B");
             }
             tableBox.Add(TableRow(row.ToArray(), w, false, s == runSizes.Count - 1));
         }

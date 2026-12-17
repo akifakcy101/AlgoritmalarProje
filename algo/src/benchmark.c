@@ -36,7 +36,7 @@ static int bench_search(int algo, int n, int inputType, int repeats, Stats *out)
     int lastDepth = 0;
     const int Q = 1000;
 
-    if (algo != SEARCH_LINEAR && algo != SEARCH_BINARY && algo != SEARCH_INTERP) return -1;
+    if (algo < 0 || algo >= SEARCH_COUNT) return -1;
     if (inputType != INPUT_RANDOM && inputType != INPUT_SKEWED) return -1;
 
     keys = (long long *)malloc((size_t)n * sizeof(long long));
@@ -79,9 +79,7 @@ static int bench_search(int algo, int n, int inputType, int repeats, Stats *out)
 
     /* 1 isinma calistirmasi */
     for (i = 0; i < Q; i++) {
-        if (algo == SEARCH_LINEAR)      search_linear(keys, n, queries[i]);
-        else if (algo == SEARCH_BINARY) search_binary(keys, n, queries[i]);
-        else                            search_interp(keys, n, queries[i]);
+        search_run(algo, keys, n, queries[i]);
     }
 
     for (r = 0; r < repeats; r++) {
@@ -90,9 +88,7 @@ static int bench_search(int algo, int n, int inputType, int repeats, Stats *out)
         timer_start();
         for (i = 0; i < Q; i++) {
             int pos;
-            if (algo == SEARCH_LINEAR)      pos = search_linear(keys, n, queries[i]);
-            else if (algo == SEARCH_BINARY) pos = search_binary(keys, n, queries[i]);
-            else                            pos = search_interp(keys, n, queries[i]);
+            pos = search_run(algo, keys, n, queries[i]);
             sumRes += (long long)pos;
         }
         times[r] = timer_ms();
@@ -125,7 +121,7 @@ static int bench_sort(int algo, int n, int inputType, int repeats, Stats *out) {
     long long lastCmp = 0, lastMoves = 0, lastBytes = 0;
     int lastDepth = 0;
 
-    if (algo != SORT_MERGE && algo != SORT_QUICK) return -1;
+    if (algo < 0 || algo >= SORT_COUNT) return -1;
     if (inputType != INPUT_RANDOM && inputType != INPUT_SORTED &&
         inputType != INPUT_REVERSED && inputType != INPUT_DUPLICATES) {
         return -1;
@@ -155,15 +151,13 @@ static int bench_sort(int algo, int n, int inputType, int repeats, Stats *out) {
     /* 1 isinma */
     memcpy(work, orig, (size_t)n * sizeof(int));
     stats_reset();
-    if (algo == SORT_MERGE) sort_merge_ints(work, n);
-    else                    sort_quick_ints(work, n);
+    sort_ints(algo, work, n);
 
     for (r = 0; r < repeats; r++) {
         memcpy(work, orig, (size_t)n * sizeof(int));
         stats_reset();
         timer_start();
-        if (algo == SORT_MERGE) sort_merge_ints(work, n);
-        else                    sort_quick_ints(work, n);
+        sort_ints(algo, work, n);
         times[r] = timer_ms();
         lastCmp = g_cmp;
         lastMoves = g_moves;

@@ -54,6 +54,9 @@ void catalog_unload(void);
 int search_linear(const long long *keys, int n, long long key);
 int search_binary(const long long *keys, int n, long long key);
 int search_interp(const long long *keys, int n, long long key);
+int search_jump(const long long *keys, int n, long long key);
+int search_exp(const long long *keys, int n, long long key);
+int search_run(int algo, const long long *keys, int n, long long key);
 int upper_bound_le(const int *arr, int n, int target);
 
 /* Siralama (sort.c) */
@@ -70,6 +73,8 @@ int  sort_quick_books(int key, int *order, int n);
 int  sort_merge_ints(int *arr, int n);
 int  sort_quick_ints(int *arr, int n);
 int  sort_merge_requests_by_end(SchedItem *items, int n);
+int  sort_books(int algo, int key, int *order, int n);
+int  sort_ints(int algo, int *arr, int n);
 
 /* Edit Distance ve Oneri (editdist.c) */
 int edit_distance_table(const char *a, const char *b, int *outTable, int maxCells);

@@ -69,7 +69,7 @@ API int algo_search(int algo, long long key, int n, Stats *st) {
     if (!g_books || !g_isbnSortedKeys || n <= 0 || n > g_bookCount) {
         return -1;
     }
-    if (algo != SEARCH_LINEAR && algo != SEARCH_BINARY && algo != SEARCH_INTERP) {
+    if (algo < 0 || algo >= SEARCH_COUNT) {
         return -1;
     }
 
@@ -77,13 +77,7 @@ API int algo_search(int algo, long long key, int n, Stats *st) {
     stats_reset();
     timer_start();
 
-    if (algo == SEARCH_LINEAR) {
-        pos = search_linear(g_isbnSortedKeys, n, key);
-    } else if (algo == SEARCH_BINARY) {
-        pos = search_binary(g_isbnSortedKeys, n, key);
-    } else {
-        pos = search_interp(g_isbnSortedKeys, n, key);
-    }
+    pos = search_run(algo, g_isbnSortedKeys, n, key);
 
     ms = timer_ms();
     stats_fill(st, ms, (long long)pos);
@@ -99,7 +93,7 @@ API int algo_sort(int algo, int key, int *order, int n, Stats *st) {
     if (!g_books || g_bookCount <= 0 || !order || n <= 0) {
         return -1;
     }
-    if (algo != SORT_MERGE && algo != SORT_QUICK) {
+    if (algo < 0 || algo >= SORT_COUNT) {
         return -1;
     }
     if (key < KEY_TITLE || key > KEY_ISBN) {
@@ -115,11 +109,7 @@ API int algo_sort(int algo, int key, int *order, int n, Stats *st) {
     stats_reset();
     timer_start();
 
-    if (algo == SORT_MERGE) {
-        rc = sort_merge_books(key, order, n);
-    } else {
-        rc = sort_quick_books(key, order, n);
-    }
+    rc = sort_books(algo, key, order, n);
 
     ms = timer_ms();
     if (rc != 0) return -1;
