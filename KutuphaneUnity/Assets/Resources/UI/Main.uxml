@@ -24,6 +24,7 @@
                 <ui:VisualElement name="status-dot" class="dot" />
                 <ui:Label name="status-text" text="Yükleniyor..." class="muted small" />
             </ui:VisualElement>
+            <ui:Button name="btn-quit" text="Çıkış" class="btn quit-btn" />
         </ui:VisualElement>
 
         <!-- Paneller: her biri solda kontrol alani, sagda gorsel alan -->

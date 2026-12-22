@@ -72,7 +72,19 @@ public class MainUI : MonoBehaviour
             tabs[tabId].clicked += () => ShowTab(tabId);
         }
 
+        Root.Q<Button>("btn-quit").clicked += Quit;
+
         ShowTab("search");
+    }
+
+    // Uygulamayi kapatir; Unity icinde calisirken Play modunu durdurur.
+    static void Quit()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     // Paneller Start'ta kurulur: bu noktada Bootstrap kitaplari yuklemis olur.

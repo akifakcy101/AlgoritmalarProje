@@ -638,3 +638,9 @@
 .app .hp-node.hp-cmp { border-color: #F0B24A; background-color: rgba(240, 178, 74, 0.14); }
 .app .hp-node.hp-swap { border-color: #6EA0FF; background-color: rgba(110, 160, 255, 0.16); }
 .app .hp-node.hp-new { border-color: #5CC98F; background-color: rgba(92, 201, 143, 0.16); }
+
+/* Ust cubuktaki cikis dugmesi */
+.app .quit-btn,
+.app .quit-btn:focus,
+.app .quit-btn:active { height: 30px; margin-left: 16px; padding: 0 14px; font-size: 12px; flex-shrink: 0; }
+.app .quit-btn:hover { background-color: #7A2E2A; border-color: #E5534B; }
