@@ -6,14 +6,14 @@
         <ui:Button name="btn-typo" text="Rastgele hatalı başlık" class="btn mt-s" />
 
         <ui:Label text="ALGORİTMA" class="lbl mt" />
-        <ui:VisualElement name="seg-algo" class="seg" />
+        <ui:VisualElement name="seg-algo" class="seg seg-auto" />
 
         <ui:Label name="list-lbl" text="EN YAKIN 5 BAŞLIK" class="lbl mt" />
-        <ui:VisualElement name="sugg-list" />
+        <ui:VisualElement name="sugg-list" class="no-shrink" />
         <ui:Label name="cmp-hint" text="Sağdaki listelerde bir başlığa basınca o algoritmanın tablosu açılır." class="muted small wrap mt-s" />
 
         <ui:VisualElement class="spacer" />
-        <ui:VisualElement name="table-controls">
+        <ui:VisualElement name="table-controls" class="no-shrink table-controls">
             <ui:VisualElement class="row space-between">
                 <ui:Label text="TABLO HIZI" class="lbl" />
                 <ui:Label name="speed-text" class="small" />

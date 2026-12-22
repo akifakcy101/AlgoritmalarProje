@@ -92,7 +92,7 @@ public class SearchLane
         lo = 0;
         hi = n - 1;
         current = -1;
-        caption = "Başlamak için \"Üçünü birlikte başlat\"a bas.";
+        caption = "Başlamak için \"Başlat\"a bas.";
         Layout();
         ApplyVisuals();
         RefreshTexts();

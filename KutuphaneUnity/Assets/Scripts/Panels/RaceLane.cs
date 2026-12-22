@@ -99,7 +99,7 @@ public class RaceLane
         cmp = 0;
         mov = 0;
         slot = (int[])initial.Clone();
-        caption = "Başlamak için \"Yarışı başlat\"a bas.";
+        caption = "Başlamak için \"Başlat\"a bas.";
 
         foreach (int b in slot)
         {

@@ -577,12 +577,29 @@
 .app .aside .sugg,
 .app .aside .sugg:hover,
 .app .aside .sugg:focus,
-.app .aside .sugg:active { padding: 6px 10px; margin-top: 5px; }
+.app .aside .sugg:active { padding: 4px 10px; margin-top: 4px; flex-shrink: 0; }
+.app .aside .sugg-bottom { margin-top: 2px; }
+.app .sugg-title { -unity-text-align: middle-left; }
+.no-shrink { flex-shrink: 0; }
+.table-controls { padding-top: 10px; }
+.sv .grid-host { align-items: center; }
+/* Segment genislikleri yaziya gore: "Edit Distance" kenara yapismasin */
+.seg-auto > .seg-btn,
+.seg-auto > .seg-btn:hover,
+.seg-auto > .seg-btn:focus,
+.seg-auto > .seg-btn:active { flex-basis: auto; padding: 0 6px; }
 .cmp-view { flex-grow: 1; }
 .cmp-cols { flex-direction: row; align-items: flex-start; }
 .cmp-col { flex-grow: 1; flex-basis: 0; }
 .ml-col { margin-left: 14px; }
-.app .both-tag { font-size: 10px; color: #7FDCA8; margin-top: 4px; }
+.app .both-tag { font-size: 10px; color: #7FDCA8; margin-top: 1px; -unity-text-align: middle-left; }
+/* Karsilastirma: ozet karti listelerin ustune binmesin */
+.cmp-cols { flex-shrink: 0; }
+.app .cmp-col .sugg,
+.app .cmp-col .sugg:hover,
+.app .cmp-col .sugg:focus,
+.app .cmp-col .sugg:active { padding: 4px 10px; margin-top: 4px; flex-shrink: 0; }
+.app .cmp-col .sugg-bottom { margin-top: 2px; }
 
 /* ---------- Rezervasyon paneli: cok salon ---------- */
 .app .algo-fixed {

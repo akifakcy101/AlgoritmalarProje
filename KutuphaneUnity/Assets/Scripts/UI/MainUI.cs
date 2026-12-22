@@ -72,7 +72,7 @@ public class MainUI : MonoBehaviour
             tabs[tabId].clicked += () => ShowTab(tabId);
         }
 
-        ShowTab("sort");
+        ShowTab("search");
     }
 
     // Paneller Start'ta kurulur: bu noktada Bootstrap kitaplari yuklemis olur.
